@@ -5,28 +5,58 @@
 #include "gesture-config.h"
 
 enum {
-    GS_FRAME_SIZE = 32, GS_VERSION = 1, GS_MODEL84 = 84,
-    GS_NAMESPACE = 0x19, GS_PAYLOAD_SIZE = 11, GS_TIMEOUT_MS = 2000,
+    GS_FRAME_SIZE = 32,
+    GS_VERSION = 1,
+    GS_MODEL84 = 84,
+    GS_NAMESPACE = 0x19,
+    GS_PAYLOAD_SIZE = 11,
+    GS_TIMEOUT_MS = 2000,
     GS_COVERAGE_SIZE = (GC_SNAPSHOT_SIZE + 7) / 8
 };
 
 typedef enum {
-    GS_CAPS = 1, GS_HELLO, GS_BEGIN, GS_FRAGMENT, GS_COMMIT,
-    GS_ABORT, GS_READ, GS_RECOVER
+    GS_CAPS = 1,
+    GS_HELLO,
+    GS_BEGIN,
+    GS_FRAGMENT,
+    GS_COMMIT,
+    GS_ABORT,
+    GS_READ,
+    GS_RECOVER
 } gs_operation;
 
 typedef enum {
-    GS_OK = 0, GS_BAD_FRAME, GS_BAD_VERSION, GS_BAD_MODEL, GS_BAD_SHAPE,
-    GS_BAD_SESSION, GS_BAD_TOKEN, GS_STALE_GENERATION, GS_BUSY,
-    GS_INCOMPLETE, GS_CONFLICT, GS_EXPIRED, GS_BAD_SNAPSHOT,
-    GS_UNAVAILABLE, GS_RECOVERY_REQUIRED, GS_WRITE_UNCHANGED,
-    GS_COMMITTED, GS_REPLAY_COMMITTED, GS_NO_CHANGE, GS_EXHAUSTED,
-    GS_CAP_UNAVAILABLE, GS_CAP_READY, GS_CAP_RECOVERY, GS_CACHED,
+    GS_OK = 0,
+    GS_BAD_FRAME,
+    GS_BAD_VERSION,
+    GS_BAD_MODEL,
+    GS_BAD_SHAPE,
+    GS_BAD_SESSION,
+    GS_BAD_TOKEN,
+    GS_STALE_GENERATION,
+    GS_BUSY,
+    GS_INCOMPLETE,
+    GS_CONFLICT,
+    GS_EXPIRED,
+    GS_BAD_SNAPSHOT,
+    GS_UNAVAILABLE,
+    GS_RECOVERY_REQUIRED,
+    GS_WRITE_UNCHANGED,
+    GS_COMMITTED,
+    GS_REPLAY_COMMITTED,
+    GS_NO_CHANGE,
+    GS_EXHAUSTED,
+    GS_CAP_UNAVAILABLE,
+    GS_CAP_READY,
+    GS_CAP_RECOVERY,
+    GS_CACHED,
     GS_RECOVERED
 } gs_status;
 
 typedef enum {
-    GS_STORE_UNCHANGED = 0, GS_STORE_COMMITTED = 1, GS_STORE_UNKNOWN = 2
+    GS_STORE_UNCHANGED = 0,
+    GS_STORE_COMMITTED = 1,
+    GS_STORE_UNKNOWN = 2
 } gs_store_outcome;
 
 typedef struct {
@@ -45,16 +75,22 @@ typedef struct {
  */
 typedef struct {
     void *context;
-    gs_write_result (*write)(void *context, uint16_t model, uint32_t session,
-                            uint32_t token, uint32_t expected_generation,
-                            const uint8_t snapshot[GC_SNAPSHOT_SIZE]);
-    int (*recover)(void *context, uint16_t model,
-                   uint8_t snapshot[GC_SNAPSHOT_SIZE], uint32_t *receipt);
+    gs_write_result (*write)(void *context, uint16_t model, uint32_t session, uint32_t token,
+                             uint32_t expected_generation,
+                             const uint8_t snapshot[GC_SNAPSHOT_SIZE]);
+    int (*recover)(void *context, uint16_t model, uint8_t snapshot[GC_SNAPSHOT_SIZE],
+                   uint32_t *receipt);
 } gs_backend;
 
 typedef enum {
-    GS_IDLE = 0, GS_STAGING, GS_TIMED_OUT, GS_CONFLICTED,
-    GS_FINISHED, GS_FAILED, GS_UNCERTAIN, GS_ABORTED
+    GS_IDLE = 0,
+    GS_STAGING,
+    GS_TIMED_OUT,
+    GS_CONFLICTED,
+    GS_FINISHED,
+    GS_FAILED,
+    GS_UNCERTAIN,
+    GS_ABORTED
 } gs_transaction_state;
 
 /* Caller-owned implementation state; initialize via gs_init, then treat as
@@ -87,8 +123,8 @@ void gs_tick(gs_session *session, uint32_t now_ms);
  * capacity (no state change). Input/reply may overlap each other, never session.
  * now_ms: monotonic uint32 milliseconds; service at least once per 2^32 ms.
  */
-int gs_handle(gs_session *session, const uint8_t *request, size_t length,
-              uint32_t now_ms, uint8_t *reply, size_t reply_length);
+int gs_handle(gs_session *session, const uint8_t *request, size_t length, uint32_t now_ms,
+              uint8_t *reply, size_t reply_length);
 /* Any frame starting 0x19 is reserved, including unknown/malformed versions.
  * A future router must never forward it to legacy parsing after rejection.
  */
