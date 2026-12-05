@@ -1,0 +1,639 @@
+{
+  "backend_comparisons": [
+    {
+      "end_exclusive_offset": "0x6910",
+      "factory_sha256": "9d9d45a29cabdfe440fa5be322e14885d0521ac0f1314d70384fda1c70c8fc45",
+      "name": "reset_and_defaults",
+      "start_offset": "0x67e8",
+      "studio_identical": true
+    },
+    {
+      "end_exclusive_offset": "0x7898",
+      "factory_sha256": "cc3f8f44511b929c51f32501bb8458e59349c59f59cf1d7461b4a8741b81de4f",
+      "name": "raw_and_physical_backend",
+      "start_offset": "0x72f8",
+      "studio_identical": true
+    },
+    {
+      "end_exclusive_offset": "0x7ed8",
+      "factory_sha256": "ee109444b1ce64f0de5648209e985df7dd64c028a99d12f024a56fa6e9932df1",
+      "name": "keys_and_macros",
+      "start_offset": "0x7ce8",
+      "studio_identical": true
+    },
+    {
+      "end_exclusive_offset": "0x8a62",
+      "factory_sha256": "ad2cadf5462f0cee235064de8d131511bf033d7ca3a4c881fce8bb26ed359759",
+      "name": "via_reset_and_init",
+      "start_offset": "0x89a8",
+      "studio_identical": true
+    },
+    {
+      "end_exclusive_offset": "0x9424",
+      "factory_sha256": "620f102b94cf2f986188e7c757cb43902ea83bf5a10cb1e16b0a551b4dde627c",
+      "name": "spi_transport",
+      "start_offset": "0x9270",
+      "studio_identical": true
+    }
+  ],
+  "direct_branch_inventory": {
+    "backing_erase": {
+      "entry": "0x80075fe",
+      "incoming_sites": [
+        "0x8007366",
+        "0x80073b2"
+      ]
+    },
+    "backing_init": {
+      "entry": "0x80075f0",
+      "incoming_sites": [
+        "0x800750e"
+      ]
+    },
+    "backing_read_unit": {
+      "entry": "0x8007642",
+      "incoming_sites": [
+        "0x800754e",
+        "0x800756a"
+      ]
+    },
+    "backing_read_units": {
+      "entry": "0x8007612",
+      "incoming_sites": [
+        "0x8007524",
+        "0x8007644"
+      ]
+    },
+    "backing_write_unit": {
+      "entry": "0x80076ac",
+      "incoming_sites": [
+        "0x80073e6",
+        "0x80074bc"
+      ]
+    },
+    "backing_write_units": {
+      "entry": "0x8007648",
+      "incoming_sites": [
+        "0x80073c8",
+        "0x80076b6"
+      ]
+    },
+    "compact": {
+      "entry": "0x80073b0",
+      "incoming_sites": [
+        "0x8007422",
+        "0x80075ca"
+      ]
+    },
+    "compact_if_full": {
+      "entry": "0x8007418",
+      "incoming_sites": [
+        "0x800746c",
+        "0x80074ce",
+        "0x80075da"
+      ]
+    },
+    "ee_defaults": {
+      "entry": "0x8006868",
+      "incoming_sites": [
+        "0x80068f8"
+      ]
+    },
+    "ee_defaults_alias": {
+      "entry": "0x80068f8",
+      "incoming_sites": [
+        "0x80069e0"
+      ]
+    },
+    "ee_erase_alias": {
+      "entry": "0x80072e0",
+      "incoming_sites": [
+        "0x80067ec",
+        "0x800686c"
+      ]
+    },
+    "ee_init_alias": {
+      "entry": "0x80072dc",
+      "incoming_sites": [
+        "0x80069a4"
+      ]
+    },
+    "ee_invalidate": {
+      "entry": "0x80067e8",
+      "incoming_sites": [
+        "0x8003844",
+        "0x80056a8"
+      ]
+    },
+    "ee_read_block": {
+      "entry": "0x80072e4",
+      "incoming_sites": [
+        "0x80071c8",
+        "0x80071e6",
+        "0x8007202",
+        "0x800726a"
+      ]
+    },
+    "ee_read_byte": {
+      "entry": "0x80071b8",
+      "incoming_sites": [
+        "0x800681c",
+        "0x8006822",
+        "0x800728e",
+        "0x800789a",
+        "0x8007cee",
+        "0x8007d24",
+        "0x8007d2c",
+        "0x8007dc8",
+        "0x8007e42",
+        "0x8007ea0",
+        "0x8007ec4",
+        "0x80089ac",
+        "0x80089b8",
+        "0x80089c2",
+        "0x8008a08"
+      ]
+    },
+    "ee_read_dword": {
+      "entry": "0x80071f4",
+      "incoming_sites": [
+        "0x800683e",
+        "0x80072c6"
+      ]
+    },
+    "ee_read_word": {
+      "entry": "0x80071d6",
+      "incoming_sites": [
+        "0x8006802",
+        "0x8006830",
+        "0x80072aa"
+      ]
+    },
+    "ee_update_block": {
+      "entry": "0x8007254",
+      "incoming_sites": [
+        "0x80068d4"
+      ]
+    },
+    "ee_update_byte": {
+      "entry": "0x8007288",
+      "incoming_sites": [
+        "0x800682a",
+        "0x800687e",
+        "0x800689a",
+        "0x80068a2",
+        "0x80068b2",
+        "0x80068ba",
+        "0x80068c2",
+        "0x8006900",
+        "0x80078a2",
+        "0x8007d54",
+        "0x8007d60",
+        "0x8007df6",
+        "0x8007e70",
+        "0x8007e86",
+        "0x80089dc",
+        "0x80089ea",
+        "0x80089fe",
+        "0x8008a20"
+      ]
+    },
+    "ee_update_dword": {
+      "entry": "0x80072c0",
+      "incoming_sites": [
+        "0x8006846",
+        "0x800684e",
+        "0x80068aa",
+        "0x80068dc"
+      ]
+    },
+    "ee_update_word": {
+      "entry": "0x80072a4",
+      "incoming_sites": [
+        "0x80067fa",
+        "0x8006838",
+        "0x8006876",
+        "0x8006892"
+      ]
+    },
+    "ee_write_block": {
+      "entry": "0x80072ee",
+      "incoming_sites": [
+        "0x800721c",
+        "0x8007234",
+        "0x800724a",
+        "0x8007280"
+      ]
+    },
+    "ee_write_byte": {
+      "entry": "0x800720e",
+      "incoming_sites": [
+        "0x800729e"
+      ]
+    },
+    "ee_write_dword": {
+      "entry": "0x800723e",
+      "incoming_sites": [
+        "0x80072d6"
+      ]
+    },
+    "ee_write_word": {
+      "entry": "0x8007226",
+      "incoming_sites": [
+        "0x80072ba"
+      ]
+    },
+    "erase_logical_store": {
+      "entry": "0x8007354",
+      "incoming_sites": [
+        "0x80072e0"
+      ]
+    },
+    "key_address": {
+      "entry": "0x8007cfe",
+      "incoming_sites": [
+        "0x8007d1e",
+        "0x8007d4c"
+      ]
+    },
+    "key_read": {
+      "entry": "0x8007d10",
+      "incoming_sites": [
+        "0x8007e10",
+        "0x8008bec"
+      ]
+    },
+    "key_write": {
+      "entry": "0x8007d3c",
+      "incoming_sites": [
+        "0x8007d8a",
+        "0x8008c04"
+      ]
+    },
+    "keys_read_buffer": {
+      "entry": "0x8007daa",
+      "incoming_sites": [
+        "0x8008c82"
+      ]
+    },
+    "keys_reset": {
+      "entry": "0x8007d66",
+      "incoming_sites": [
+        "0x8008a32",
+        "0x8008c0a"
+      ]
+    },
+    "keys_write_buffer": {
+      "entry": "0x8007dd8",
+      "incoming_sites": [
+        "0x8008c98"
+      ]
+    },
+    "macro_invoke": {
+      "entry": "0x8007e94",
+      "incoming_sites": [
+        "0x8008a78"
+      ]
+    },
+    "macro_stream_byte": {
+      "entry": "0x8007ce8",
+      "incoming_sites": []
+    },
+    "macros_clear": {
+      "entry": "0x8007e7a",
+      "incoming_sites": [
+        "0x8008a36",
+        "0x8008c66"
+      ]
+    },
+    "macros_read_buffer": {
+      "entry": "0x8007e24",
+      "incoming_sites": [
+        "0x8008c4a"
+      ]
+    },
+    "macros_write_buffer": {
+      "entry": "0x8007e52",
+      "incoming_sites": [
+        "0x8008c60"
+      ]
+    },
+    "mirror_clear": {
+      "entry": "0x80072f8",
+      "incoming_sites": [
+        "0x800736c",
+        "0x800750a",
+        "0x8007516",
+        "0x800752e",
+        "0x800755e"
+      ]
+    },
+    "raw_read": {
+      "entry": "0x8007388",
+      "incoming_sites": [
+        "0x80072ea"
+      ]
+    },
+    "raw_write": {
+      "entry": "0x8007430",
+      "incoming_sites": [
+        "0x80072f4"
+      ]
+    },
+    "recover": {
+      "entry": "0x8007508",
+      "incoming_sites": [
+        "0x80072dc"
+      ]
+    },
+    "session_close": {
+      "entry": "0x8007334",
+      "incoming_sites": [
+        "0x800735e",
+        "0x8007374",
+        "0x80073f2",
+        "0x8007474",
+        "0x80074ee"
+      ]
+    },
+    "session_open": {
+      "entry": "0x8007318",
+      "incoming_sites": [
+        "0x8007356",
+        "0x80073ba",
+        "0x800745e"
+      ]
+    },
+    "spi_addressed_command": {
+      "entry": "0x80076ec",
+      "incoming_sites": [
+        "0x80077da",
+        "0x800781a",
+        "0x800787e"
+      ]
+    },
+    "spi_begin": {
+      "entry": "0x8009368",
+      "incoming_sites": [
+        "0x80076c8"
+      ]
+    },
+    "spi_block_erase": {
+      "entry": "0x80077b4",
+      "incoming_sites": [
+        "0x8007602"
+      ]
+    },
+    "spi_command_byte": {
+      "entry": "0x8009388",
+      "incoming_sites": [
+        "0x80076da",
+        "0x800775a",
+        "0x8007846"
+      ]
+    },
+    "spi_end": {
+      "entry": "0x80093f8",
+      "incoming_sites": [
+        "0x80076de",
+        "0x8007730",
+        "0x8007764",
+        "0x800784a"
+      ]
+    },
+    "spi_init": {
+      "entry": "0x8009270",
+      "incoming_sites": [
+        "0x80077b0"
+      ]
+    },
+    "spi_init_alias": {
+      "entry": "0x80077b0",
+      "incoming_sites": [
+        "0x80075f2"
+      ]
+    },
+    "spi_program": {
+      "entry": "0x800782a",
+      "incoming_sites": [
+        "0x800767e"
+      ]
+    },
+    "spi_read": {
+      "entry": "0x80077ee",
+      "incoming_sites": [
+        "0x800761a"
+      ]
+    },
+    "spi_receive": {
+      "entry": "0x80093e4",
+      "incoming_sites": [
+        "0x800772a"
+      ]
+    },
+    "spi_select": {
+      "entry": "0x80076c0",
+      "incoming_sites": [
+        "0x80076d2",
+        "0x8007708",
+        "0x8007752",
+        "0x800783e"
+      ]
+    },
+    "spi_status": {
+      "entry": "0x8007750",
+      "incoming_sites": [
+        "0x800779a"
+      ]
+    },
+    "spi_transmit": {
+      "entry": "0x80093d0",
+      "incoming_sites": [
+        "0x8007714",
+        "0x800773e"
+      ]
+    },
+    "spi_wait": {
+      "entry": "0x8007782",
+      "incoming_sites": [
+        "0x80077ac"
+      ]
+    },
+    "spi_wait_default": {
+      "entry": "0x80077aa",
+      "incoming_sites": [
+        "0x80077c6",
+        "0x80077e4",
+        "0x80077f8",
+        "0x8007836",
+        "0x8007862"
+      ]
+    },
+    "spi_write_enable": {
+      "entry": "0x80076d0",
+      "incoming_sites": [
+        "0x80077cc",
+        "0x800786c"
+      ]
+    },
+    "startup_storage": {
+      "entry": "0x800699c",
+      "incoming_sites": [
+        "0x800718e"
+      ]
+    },
+    "via_init": {
+      "entry": "0x8008a44",
+      "incoming_sites": [
+        "0x8006a1e"
+      ]
+    },
+    "via_reset": {
+      "entry": "0x8008a24",
+      "incoming_sites": [
+        "0x80068e6",
+        "0x8008a5c",
+        "0x8008c20"
+      ]
+    },
+    "via_state_read": {
+      "entry": "0x8008a04",
+      "incoming_sites": [
+        "0x8008a4a",
+        "0x8008b7c"
+      ]
+    },
+    "via_state_write": {
+      "entry": "0x8008a10",
+      "incoming_sites": [
+        "0x8008a2e",
+        "0x8008bd8"
+      ]
+    },
+    "via_valid": {
+      "entry": "0x80089a8",
+      "incoming_sites": [
+        "0x8006812",
+        "0x8008a52"
+      ]
+    },
+    "via_valid_set": {
+      "entry": "0x80089d0",
+      "incoming_sites": [
+        "0x80068e2",
+        "0x8008a28",
+        "0x8008a40",
+        "0x8008c1c"
+      ]
+    }
+  },
+  "image_length": 262144,
+  "inspection_version": 1,
+  "limits": [
+    "Direct BL/B.W search is not exhaustive reachability or hardware identification.",
+    "No physical contents, JEDEC ID, electrical durability, or bootloader inspected.",
+    "Byte equality proves these image slices are unchanged, not power-loss safety.",
+    "Semantic interpretation, erase footprint, ownership and gates are in the report."
+  ],
+  "metadata_base_sha256": "081377a54f108a0a538d2a84aa7bcba5fd0cee8541c2fc71727cd8cbc9bb1ea0",
+  "model": 84,
+  "normalized_factory_zero_suffix_start": "0xf058",
+  "physical_access": false,
+  "protected_logical_byte_offsets": [
+    "0xa2",
+    "0xa3",
+    "0xc4",
+    "0xc5",
+    "0xc6",
+    "0xc7",
+    "0xc8",
+    "0xc9",
+    "0xcc",
+    "0xcd",
+    "0xce",
+    "0xcf",
+    "0x156",
+    "0x157",
+    "0x178",
+    "0x179",
+    "0x17a",
+    "0x17b",
+    "0x17c",
+    "0x17d",
+    "0x180",
+    "0x181",
+    "0x182",
+    "0x183",
+    "0x20a",
+    "0x20b",
+    "0x22c",
+    "0x22d",
+    "0x22e",
+    "0x22f",
+    "0x230",
+    "0x231",
+    "0x234",
+    "0x235",
+    "0x236",
+    "0x237",
+    "0x2be",
+    "0x2bf",
+    "0x2e0",
+    "0x2e1",
+    "0x2e2",
+    "0x2e3",
+    "0x2e4",
+    "0x2e5",
+    "0x2e8",
+    "0x2e9",
+    "0x2ea",
+    "0x2eb",
+    "0x372",
+    "0x373",
+    "0x394",
+    "0x395",
+    "0x396",
+    "0x397",
+    "0x398",
+    "0x399",
+    "0x39c",
+    "0x39d",
+    "0x39e",
+    "0x39f",
+    "0x426",
+    "0x427",
+    "0x448",
+    "0x449",
+    "0x44a",
+    "0x44b",
+    "0x44c",
+    "0x44d",
+    "0x450",
+    "0x451",
+    "0x452",
+    "0x453"
+  ],
+  "read_only": true,
+  "source_commit": "ee11eeb92d925462991270da06c0dc09e1cbf0d9",
+  "source_sha256": {
+    "firmware-bundle/OEM14-SOURCE.md": "d9ddf734dc14114c0d086527968e945be1069bf60cab8f48c855be4b4bd6e8a6",
+    "firmware-bundle/factory-84-usb14.bin": "055a948fce8e27308b145484e2d3f166f09d1bd4ab7e48267235cbb21c70f196",
+    "firmware-bundle/model-84-v14.json": "f30dfdbc4d2104dd25e3e67ad6e5b2a167a0e3f95f86806e60077c0640aa3594",
+    "firmware-bundle/studio-v14-84.bin": "cc291285a9ec2e800d39511e675ef5cd48dac3aab4cf0c17b52af9b901d9973b",
+    "firmware/build-touch.py": "5fbb03af94bcac6e2454aef1d793240fff81b1735b7e7ecc58e1d1ae5641f5b0",
+    "firmware/build.py": "a809016fce570ac1766b3dfe10ef697be9d9dee5020526a0777b14cc07c62694",
+    "firmware/patches-84.json": "dee0d1181de8acf460ca0e07d55e5c46ebaaaef7264c2628858adcb58b3bc8ff",
+    "firmware/prepare-touch-models.py": "421f48383c96609989a36fbfadebca5f030acb2d04a50b8e4651136edde34e93",
+    "firmware/source-pins.json": "fe30c9e20b395d731f09a82eadd8007010928ac3f1368529c02af972f62b461e",
+    "firmware/touch-model-84.h": "48c0dfe9552dbe92fcc5328abdee409ef4236a75fac071ebeb63846767b85c66",
+    "firmware/touch-models.json": "8b266bb5f44d2a63a50f981f4109982125fe798000e9f69830dee415284fd5fb",
+    "firmware/touch-overlay-84.json": "8e618c15c77be9a42c911e0ae5952c80dbf8abc3de53da0b325a96bdf0dd82c8",
+    "firmware/touch-storage.inc": "ed8568db5887da4fdc77ebaaecb187a4541a6dbfd2b03cd7668813acec567d5e",
+    "mac/FlowDFUWire.h": "b565d1a384f0c7ce539f0ba85fa7dbebde0d76c5b33df6b4bef38a0830e39efa",
+    "mac/FlowFirmware.m": "2db0b2fee5ac4c18b9cb0f2844a8913fc62e303ef71c0beaa155d4903c615c6d",
+    "mac/FlowFlashCore.h": "65895315e050317b819dcdaf0b8622ae6af4dbb832d1a3796ceaca30dd96f4bb",
+    "mac/FlowModels.h": "d04368ca1b77a8f3e8932986e45c0891b75cf6f03b658bf9908ebb318cef19a5",
+    "mac/FlowTransport.m": "cc76ddb64fbb3c8aaff45e08cb115cb7133c2989d5b8d2f7a58651e00113f365"
+  },
+  "zero_suffix_is_not_an_allocation": true
+}
