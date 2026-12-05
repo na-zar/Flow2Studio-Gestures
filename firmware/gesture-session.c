@@ -5,6 +5,9 @@ _Static_assert(GC_SCHEMA_VERSION == 1 && GC_VOCABULARY_VERSION == 1 && GC_PROFIL
                    GC_ASSIGNMENT_COUNT == 72 && GC_SNAPSHOT_SIZE == 108,
                "renegotiate changed snapshot contract");
 
+_Static_assert(GC_SNAPSHOT_SIZE <= UINT8_MAX && GS_TIMEOUT_MS <= UINT16_MAX,
+               "bounded timer and coverage counters must fit");
+
 static void copy_bytes(void *out, const void *in, size_t length) {
     volatile uint8_t *dst = (volatile uint8_t *)out;
     const uint8_t *src = (const uint8_t *)in;
@@ -51,6 +54,7 @@ static void shape(uint8_t *p) {
 static void discard(gs_session *s, gs_transaction_state state) {
     s->transaction = (uint8_t)state;
     s->received = 0;
+    s->remaining_ms = 0;
     clear_bytes(s->snapshot, sizeof s->snapshot);
     clear_bytes(s->coverage, sizeof s->coverage);
 }
@@ -83,8 +87,14 @@ void gs_disconnect(gs_session *s) {
 }
 
 void gs_tick(gs_session *s, uint32_t now_ms) {
-    if (s && s->transaction == GS_STAGING && (uint32_t)(now_ms - s->started_ms) >= GS_TIMEOUT_MS)
+    if (!s || s->transaction != GS_STAGING)
+        return;
+    uint32_t elapsed = now_ms - s->observed_ms;
+    s->observed_ms = now_ms;
+    if (elapsed >= s->remaining_ms)
         discard(s, GS_TIMED_OUT);
+    else
+        s->remaining_ms = (uint16_t)(s->remaining_ms - elapsed);
 }
 
 int gs_namespace_reserved(const uint8_t *frame, size_t length) {
@@ -274,15 +284,16 @@ static gs_status dispatch(gs_session *s, const uint8_t *f, uint32_t now, uint8_t
         if (s->transaction == GS_STAGING) {
             if (token != s->last_token)
                 return GS_BUSY;
-            return GS_OK; /* Immutable started_ms. */
+            return GS_OK; /* A repeated BEGIN never replenishes the timer. */
         }
         if (token <= s->last_token)
             return GS_BAD_TOKEN;
         s->last_token = token;
         s->transaction_generation = generation;
-        s->started_ms = now;
         s->receipt = 0;
         discard(s, GS_STAGING);
+        s->observed_ms = now;
+        s->remaining_ms = GS_TIMEOUT_MS;
         return GS_OK;
     }
     if (token != s->last_token)
@@ -334,13 +345,13 @@ int gs_handle(gs_session *s, const uint8_t *request, size_t length, uint32_t now
     out[3] = 'S';
     out[4] = GS_VERSION;
     out[6] = (uint8_t)s->model;
+    gs_tick(s, now_ms);
     if (length != GS_FRAME_SIZE)
         status = GS_BAD_FRAME;
     else {
         copy_bytes(f, request, sizeof f);
         out[5] = (uint8_t)(f[5] | 0x80u);
         copy_bytes(out + 8, f + 8, 8);
-        gs_tick(s, now_ms);
         status = dispatch(s, f, now_ms, out);
     }
     out[7] = (uint8_t)status;

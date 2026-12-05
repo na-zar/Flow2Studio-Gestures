@@ -54,7 +54,8 @@ Null pointers or wrong output capacity return API failure without a reply or
 state change. Input/reply buffers may overlap each other, never the session.
 All buffers must be live, adequately sized objects. Failed parsing never calls
 a legacy parser, never calls the backend and never publishes configuration.
-Expiry may discard stale staging on any exact-size request, even a malformed one.
+Clock accounting and expiry apply to every reply-producing request, including
+wrong-size and malformed frames.
 
 `gs_namespace_reserved` reserves **every input beginning `0x19`**, including
 short, corrupt and future-version frames. A future transport must route this
@@ -157,11 +158,13 @@ and enter CONFLICTED; check the whole fragment before storing any new bytes.
 Out-of-bounds fragments do not partially store anything. Mixed tokens/sessions
 and stale generations cannot contribute coverage or replace pending data.
 
-The immutable deadline is `uint32(now_ms - started_ms) >= 2000` milliseconds,
-measured from BEGIN. At 1999 ms commit admission is allowed; at 2000 ms it is
-EXPIRED. Traffic, duplicate BEGIN and duplicate fragments never renew the
-start time. Unsigned subtraction handles uint32 rollover. The caller supplies
-a monotonic uint32 millisecond clock and calls `gs_tick`/`gs_handle` with gaps
+BEGIN establishes a fixed 2000 ms budget. Each observation consumes the unsigned
+uint32 delta from the previous observation, saturating at expiry; no sum can
+wrap back into a valid interval. At 1999 ms commit admission is allowed; at
+2000 ms it is EXPIRED. Traffic, duplicate BEGIN and duplicate fragments never
+replenish the budget. Intermediate observations remain accounted for across
+uint32 rollover. The caller supplies
+a monotonic uint32 millisecond clock and calls `gs_tick` or a reply-producing `gs_handle` with gaps
 less than one full 2^32-ms period; whole unobserved clock wraps cannot be
 inferred. The timeout bounds **admission to the synchronous commit callback**,
 not its execution duration; the backend must separately have bounded latency.
@@ -281,7 +284,7 @@ exhaustion. Every missing byte is tested; all 150 ordinals pass through every
 one of 72 assignment positions with varying active profiles and saved masks.
 Exhaustive single-byte substitutions of CAPS and a fully staged COMMIT reject
 noncanonical frames without a backend write or session mutation (apart from
-intentional deadline expiry, tested separately). No backend call happens before
+clock accounting and intentional deadline expiry, tested separately). No backend call happens before
 a complete valid transaction, or twice for a retained committed receipt.
 
 Reproduce from the repository root; binaries/objects stay outside the repo:
@@ -310,12 +313,12 @@ Cortex-M3 (including its 80-byte live config, 108-byte stage, 14-byte coverage,
 
 | Cortex-M3 build | Session `.text` | Session `.ARM.exidx` | Config `.text` / `.ARM.exidx` | Largest session function stack frame |
 | --- | ---: | ---: | ---: | ---: |
-| O0 | 2990 | 144 | 2814 / 128 | 216 (dispatch/recover) |
-| O2 | 7354 | 80 | 3868 / 88 | 312 (gs_handle) |
-| Os | 2298 | 72 | 1506 / 80 | 216 (gs_handle) |
+| O0 | 3038 | 144 | 2814 / 128 | 216 (dispatch/recover) |
+| O2 | 7246 | 80 | 3868 / 88 | 312 (gs_handle) |
+| Os | 2378 | 72 | 1506 / 80 | 216 (gs_handle) |
 
 These are separate unlinked objects, including config functions unused by the
-session. At Os the text sum is 3804 bytes, plus 152 bytes of exception tables,
+session. At Os the text sum is 3884 bytes, plus 152 bytes of exception tables,
 before linking/placement and any transport/backend/executor. Function frames
 are from `.su`, **not total call-chain stack bounds**: e.g. recovery additionally
 calls codec validation, and any backend/interrupt stack is outside these numbers.
@@ -341,3 +344,19 @@ portable/native suites and universal source-only app/ZIP inspection passed.
 The rebase onto merged PR2 preserves the tested source tree. Independent exact
 commit review and hosted CI remain the next acceptance gates. No backend,
 transport routing, native UI capability or device support has been enabled.
+
+## Independent review correction
+
+The review at 0f060b6 found that elapsed time measured only from BEGIN could
+alias after a full clock period despite valid intermediate observations.
+Regression: BEGIN at absolute 0, tick at 1000, COMMIT at absolute 2^32 + 500
+(now_ms=500). It now expires without a backend call. The regression covers
+ticks, canonical CAPS observations and wrong-size malformed frame observations. Each observed delta
+consumes a saturating remaining budget. Repeated BEGIN/fragment traffic cannot
+renew it. The API still cannot infer an entire unobserved clock period.
+
+The bounded received-byte count is uint8 (maximum108), and the remaining timer
+is uint16 (maximum2000), guarded by static assertions. This uses previous
+padding: Cortex-M3 session RAM remains256bytes, host272bytes. The table above
+was remeasured after the correction; static analysis and O0/O2/sanitizer suites
+pass, including fragmented deadline observations and the long-gap regression.

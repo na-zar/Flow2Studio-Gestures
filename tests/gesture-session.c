@@ -338,7 +338,7 @@ static void deadlines(void) {
         begin(&t);
         stage(&t);
         t.now = starts[i] + 1999;
-        CHECK(op(&t, GS_BEGIN) == GS_OK && t.s.started_ms == starts[i]);
+        CHECK(op(&t, GS_BEGIN) == GS_OK && t.s.remaining_ms == 1);
         CHECK(piece(&t, 0, 10) == GS_OK);
         CHECK(op(&t, GS_COMMIT) == GS_COMMITTED);
         init(&t, 1);
@@ -361,6 +361,42 @@ static void deadlines(void) {
         CHECK(t.s.transaction == GS_TIMED_OUT && !t.s.received);
         CHECK(op(&t, GS_COMMIT) == GS_EXPIRED);
     }
+    /* Regression: elapsed time from BEGIN alone aliases after a whole wrap,
+     * even when each observation gap is strictly less than the clock period. */
+    fixture t;
+    for (unsigned observer = 0; observer < 3; ++observer) {
+        uint8_t invalid[GS_FRAME_SIZE] = {0};
+        init(&t, 1);
+        begin(&t);
+        stage(&t);
+        if (observer == 0)
+            gs_tick(&t.s, 1000);
+        else if (observer == 1) {
+            t.now = 1000;
+            CHECK(caps(&t) == GS_CAP_READY);
+        } else {
+            CHECK(gs_handle(&t.s, invalid, sizeof invalid - 1, 1000, t.reply, sizeof t.reply));
+            CHECK(t.reply[7] == GS_BAD_FRAME);
+        }
+        CHECK(t.s.remaining_ms == 1000);
+        t.now = 500; /* Absolute 2^32 + 500; preceding gap is 2^32 - 500. */
+        CHECK(op(&t, GS_COMMIT) == GS_EXPIRED && !t.disk.writes);
+        CHECK(t.s.transaction == GS_TIMED_OUT && !t.s.received && !t.s.remaining_ms);
+        unchanged(&t);
+    }
+    /* Frequent observations and repeated BEGINs consume one fixed budget. */
+    init(&t, 1);
+    t.now = UINT32_MAX - 1000;
+    begin(&t);
+    stage(&t);
+    for (unsigned i = 0; i < 19; ++i) {
+        t.now += 100;
+        CHECK(op(&t, GS_BEGIN) == GS_OK);
+        CHECK(t.s.remaining_ms == 1900 - i * 100);
+    }
+    t.now += 100;
+    CHECK(op(&t, GS_COMMIT) == GS_EXPIRED && !t.disk.writes);
+    unchanged(&t);
     gs_tick(NULL, 123);
     gs_disconnect(NULL);
 }

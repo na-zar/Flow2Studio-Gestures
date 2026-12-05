@@ -101,9 +101,9 @@ typedef struct {
     gc_config live;
     gs_backend backend;
     uint32_t generation, session, hello_sequence, last_token;
-    uint32_t transaction_generation, started_ms, receipt, durable_receipt;
-    uint16_t model, received;
-    uint8_t negotiated, recovery_required, has_backend, transaction, completion;
+    uint32_t transaction_generation, observed_ms, receipt, durable_receipt;
+    uint16_t model, remaining_ms;
+    uint8_t received, negotiated, recovery_required, has_backend, transaction, completion;
     uint8_t snapshot[GC_SNAPSHOT_SIZE], coverage[GS_COVERAGE_SIZE];
 } gs_session;
 
@@ -121,7 +121,8 @@ void gs_tick(gs_session *session, uint32_t now_ms);
 /* Exact framing is in ADR 0004. Reply is always 32 bytes when returning 1,
  * including malformed input errors. Returns 0 only for invalid pointer/output
  * capacity (no state change). Input/reply may overlap each other, never session.
- * now_ms: monotonic uint32 milliseconds; service at least once per 2^32 ms.
+ * now_ms: monotonic uint32 milliseconds. Observe with gs_tick or a reply-producing
+ * gs_handle less than 2^32 ms apart; malformed frames still consume clock time.
  */
 int gs_handle(gs_session *session, const uint8_t *request, size_t length, uint32_t now_ms,
               uint8_t *reply, size_t reply_length);
