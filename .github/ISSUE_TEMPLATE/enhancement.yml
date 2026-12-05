@@ -1,0 +1,28 @@
+name: Enhancement
+description: Describe a goal and the behavior that would help.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Keep proposals source-only. Do not upload OEM or backup firmware or private user data.
+        Independent mappings must preserve all three profiles, zones, and physical Fn contexts. A proposal does not authorize firmware installation.
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What are you trying to do, and what gets in the way?
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Proposed behavior
+      description: Give one concrete example, including how success would be observed.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context and alternatives
+      description: Optional model, connection, app version, existing workaround, or source links. Distinguish preview ideas from proven hardware capabilities.

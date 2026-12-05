@@ -1,0 +1,50 @@
+name: Bug report
+description: Report a reproducible problem in the app, preview, or development tools.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not attach OEM or backup firmware, private settings, credentials, or personal data. Use a small, redacted example.
+        Host tests and preview behavior do not establish keyboard compatibility. Firmware installation and restore are unavailable.
+  - type: input
+    id: model
+    attributes:
+      label: Keyboard model and layout
+      placeholder: Exact model, key count, and layout; or no keyboard / preview only
+    validations:
+      required: true
+  - type: input
+    id: connection
+    attributes:
+      label: Connection
+      placeholder: USB, Bluetooth, 2.4 GHz, or no device / preview only
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: App, firmware, and operating system versions
+      description: Include the app version or commit and OS version. Write unknown for firmware if unavailable; do not flash or extract firmware for a report.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Include the screen or command, profile, zone, physical Fn context, and action when relevant. State whether this is a fixture, host test, or physical observation.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Add only relevant, redacted errors or screenshots. A passing save simulation is not keyboard confirmation.
+    validations:
+      required: true
