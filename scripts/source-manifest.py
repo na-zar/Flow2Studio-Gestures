@@ -3,16 +3,14 @@ from pathlib import Path
 import argparse
 import hashlib
 import json
-import re
 import zipfile
 
-from distribution import collect_sources
+from distribution import application_version, collect_sources
 
 
 def snapshot(root, destination, archive=None):
     root = Path(root).resolve()
-    script = (root / "scripts/build-app.sh").read_text()
-    version = re.search(r"<key>CFBundleShortVersionString</key><string>([^<]+)</string>", script).group(1)
+    version = application_version(root)
     sources = collect_sources(root)
     # Read each file once; the archived bytes and their recorded hashes are identical.
     contents = [(name, file, file.read_bytes()) for name, file in sources]

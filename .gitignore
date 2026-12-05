@@ -24,3 +24,5 @@ research-cache/
 .coordination/
 
 .beads/dolt-backup*.json
+
+.agents/

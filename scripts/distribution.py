@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import plistlib
+import re
 import shutil
 import stat
 import zipfile
@@ -13,6 +14,14 @@ IDENTITY = "io.github.na-zar.Flow2StudioGestures"
 IGNORED_ROOTS = {".git", ".beads", ".beads.gate.lock", ".dolt", ".coordination", ".agents", "dist", "node_modules", "research-cache"}
 IGNORED_CACHE = {"__pycache__", ".DS_Store"}
 FORBIDDEN_SUFFIXES = {".bin", ".hex", ".uf2", ".dfu", ".icns", ".png", ".jpg", ".jpeg", ".gif", ".zip", ".dmg", ".p12", ".pfx", ".key"}
+
+
+def application_version(root):
+    script = (Path(root) / "scripts/build-app.sh").read_text()
+    match = re.search(r"<key>CFBundleShortVersionString</key><string>([^<]+)</string>", script)
+    if not match or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.-]+)?", match[1]):
+        raise ValueError("Invalid source application version")
+    return match[1]
 
 
 def safe_name(name):
@@ -97,10 +106,11 @@ def verify_archive(root, archive):
         names = [entry.filename for entry in entries]
         if len(names) != len(set(names)):
             raise ValueError("Duplicate source ZIP members")
-        prefixes = {name.split("/")[0] for name in names}
-        if len(prefixes) != 1:
-            raise ValueError("Unexpected source ZIP root")
-        prefix = prefixes.pop() + "/"
+        prefix = "Flow2-Studio-" + application_version(root) + "/"
+        for name in names:
+            if not name.startswith(prefix):
+                raise ValueError("Unexpected source ZIP root")
+            safe_name(name[len(prefix):])
         manifest_name = prefix + "source-manifest.json"
         if set(names) != {prefix + name for name in expected} | {manifest_name}:
             raise ValueError("Source ZIP does not match the reviewed file allowlist")

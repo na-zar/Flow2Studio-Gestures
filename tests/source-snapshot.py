@@ -46,6 +46,23 @@ with tempfile.TemporaryDirectory(prefix="flow2 source ") as temp:
                 info.external_attr = (stat.S_IFLNK | 0o777) << 16
             target.writestr(info, raw)
     rejected(lambda: verify_archive(root, corrupt))
+    # Rewrite every member, preserving identical payloads/hashes: a shared
+    # malicious root must never make traversal paths pass inventory validation.
+    prefix = "Flow2-Studio-" + manifest["applicationVersion"] + "/"
+    for unsafe_root in ["../", "./", "/", "C:/", "unexpected/"]:
+        corrupt = directory / "root.zip"
+        with zipfile.ZipFile(archive) as source, zipfile.ZipFile(corrupt, "w") as target:
+            for info in source.infolist():
+                raw = source.read(info.filename)
+                info.filename = unsafe_root + info.filename[len(prefix):]
+                target.writestr(info, raw)
+        rejected(lambda: verify_archive(root, corrupt))
+    for unsafe_member in ["../LICENSE", "./LICENSE", "mac/../LICENSE", "mac\\Studio.m", "/LICENSE"]:
+        corrupt = directory / "member.zip"
+        shutil.copyfile(archive, corrupt)
+        with zipfile.ZipFile(corrupt, "a") as target:
+            target.writestr(prefix + unsafe_member, b"unreviewed")
+        rejected(lambda: verify_archive(root, corrupt))
     fixture = directory / "fixture"
     for name, path in collect_sources(root):
         target = fixture / name

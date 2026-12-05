@@ -1,0 +1,53 @@
+{
+  "tool": "Impeccable",
+  "upstream": "https://github.com/pbakaus/impeccable",
+  "commit": "fd00b34ef636a3b69b82e500b18370664dc9274e",
+  "license": "Apache-2.0",
+  "mode": "Modified project-local documentation guidance; full runtime not installed",
+  "capabilities": [
+    "manual shape",
+    "manual critique",
+    "manual audit",
+    "manual polish"
+  ],
+  "excluded": [
+    "CLI/detector",
+    "executable downloads",
+    "telemetry",
+    "hooks",
+    "image APIs and reference uploads",
+    "live browser injection",
+    "account operations",
+    "automatic delegation"
+  ],
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "02bb8c3b4e70190e3986c0404ad2fd8d639b4f534252d82379cc1b502b6d1812"
+    },
+    {
+      "path": "NOTICE.md",
+      "sha256": "01bf53e5d24d64e19e9e1c33b24c37cef0d314323df7bf678c6ba22d4528a115"
+    },
+    {
+      "path": "SKILL.md",
+      "sha256": "5e8aef82ca701f41898634f7d11eed31b7105125b0a4242a84d56526fb41d156"
+    },
+    {
+      "path": "reference/craft-floor.md",
+      "sha256": "8499dd87806cae2fbbd62d6ad21baf4741e6086751944f401b59ddbad3002971"
+    },
+    {
+      "path": "reference/mode-operate.md",
+      "sha256": "b61d44800fab6d5231f54747c5cb8bd18366748bfd4e18620327a1abb6f42fc4"
+    },
+    {
+      "path": "reference/mode-read.md",
+      "sha256": "13a12195c3d027fd4ccd94b06c77cdf54f8f7912e2fab3e24e27345c2e16e55b"
+    },
+    {
+      "path": "reference/operate.md",
+      "sha256": "fb8769eb685acbfa8a55771984b7adb3d297e746b68ee20d8da82f8f6ad9cd1b"
+    }
+  ]
+}

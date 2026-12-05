@@ -12,8 +12,6 @@ This is a frontend migration justified by the explicit UI direction and the curr
 
 ## Provenance and research method
 
-- Session: delegated research child from coordinator launch `mcp:launch:c4c73554277862f6bc156ed7dbbfd6ab149401e34cb2424643ae6976329eff79`; exact child session identifier was not supplied.
-- Model/runtime: gpt-6.1-sol, high reasoning, T3 Code/Codex harness. No subagents were used.
 - Local boundary: baseline `c3165c1256c83ffed8716072d643a95043d1e47a`, branch `nazar/research-ui-maintenance`. Upstream export provenance is `BagaT2K/Flow2Studio@ee11eeb92d925462991270da06c0dc09e1cbf0d9`.
 - Tools: read-only shell inspection, Python urllib HTTPS GETs with redirect capture, npm registry metadata, `bd version` and command help only. No device discovery, connection, writes, app launches, application changes, or Beads mutations.
 - Exa: no native Exa tool was exposed in this child's tool inventory, including after the coordinator announced project configuration. The coordinator subsequently supplied an actual successful `web_search_exa` response and tool schema. I read that response, then initialized the hosted `https://mcp.exa.ai/mcp` endpoint and successfully called `web_fetch_exa` for the Linear introduction, project-process and Quality Wednesdays articles, and the user's exact shadcn URL. Server identified itself as `exa-search-server 3.7.0`. This is verified hosted MCP use, not a claim that native tool injection worked.
