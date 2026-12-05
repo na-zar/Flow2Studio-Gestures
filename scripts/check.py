@@ -28,6 +28,7 @@ def run(label, command, timeout=60):
 
 for name in ["package", "source-snapshot", "distribution", "dmg-layout"]:
     run("Python " + name, [sys.executable, "tests/" + name + ".py"])
+run("source-only firmware UI", ["node", "tests/firmware-policy.cjs"])
 with tempfile.TemporaryDirectory(prefix="flow2 checks ") as temp:
     compiler = shutil.which(os.environ.get("CC", "cc"))
     if not compiler:
@@ -39,6 +40,17 @@ with tempfile.TemporaryDirectory(prefix="flow2 checks ") as temp:
             run("C compile " + name, [compiler, "-std=c11", "-O2", "-Wall", "-Wextra", "tests/" + name + ".c", "-o", output])
             if before == len(failed):
                 run("C run " + name, [output])
+        for optimization in ["-O0", "-O2"]:
+            output = str(Path(temp) / ("gesture-" + optimization[1:]))
+            before = len(failed)
+            run("gesture compile " + optimization, [compiler, "-std=c11", optimization, "-Wall", "-Wextra", "-Werror", "-pedantic", "tests/gesture-engine.c", "firmware/gesture-engine.c", "-o", output])
+            if before == len(failed):
+                run("gesture trace " + optimization, [output])
+        output = str(Path(temp) / "gesture-sanitize")
+        before = len(failed)
+        run("gesture sanitizer compile", [compiler, "-std=c11", "-O1", "-g", "-fsanitize=address,undefined", "-fno-omit-frame-pointer", "tests/gesture-engine.c", "firmware/gesture-engine.c", "-o", output])
+        if before == len(failed):
+            run("gesture sanitizer trace", [output])
     if not args.portable and platform.system() == "Darwin":
         for name, sources, frameworks in [
             ("source-only", ["mac/FlowFirmware.m"], ["Foundation"]),

@@ -10,7 +10,7 @@ import zipfile
 
 IDENTITY = "io.github.na-zar.Flow2StudioGestures"
 # These are local development state, never archive inputs. Do not inspect Beads.
-IGNORED_ROOTS = {".git", ".beads", ".dolt", "dist", "node_modules", "research-cache"}
+IGNORED_ROOTS = {".git", ".beads", ".beads.gate.lock", ".dolt", ".coordination", ".agents", "dist", "node_modules", "research-cache"}
 IGNORED_CACHE = {"__pycache__", ".DS_Store"}
 FORBIDDEN_SUFFIXES = {".bin", ".hex", ".uf2", ".dfu", ".icns", ".png", ".jpg", ".jpeg", ".gif", ".zip", ".dmg", ".p12", ".pfx", ".key"}
 
