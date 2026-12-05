@@ -30,7 +30,7 @@ Explicit source/application inventories and final artifact checks enforce the [d
 
 [PRODUCT.md](PRODUCT.md) and [DESIGN.md](DESIGN.md) define the current scope. [Live primary-source research](docs/research/2026-12-05-ui-maintenance.md) informs [ADR 0001](docs/adr/0001-ui-architecture.md): incrementally bundle React/TypeScript and source-owned shadcn/Radix components inside the existing offline WKWebView, preserving the Objective-C hardware bridge.
 
-Beads tracks tasks and dependencies; [the delivery plan](docs/project-plan.md) and [task map](docs/beads-map.json) explain the stages. The embedded Dolt database is authoritative. Committed JSONL is an interchange snapshot, not a complete database backup. Pinned Impeccable design guidance is used locally in a documented [restricted mode](docs/tooling/impeccable.json); its full runtime is not bundled.
+Beads tracks tasks and dependencies; [the delivery plan](docs/project-plan.md) and [task map](docs/beads-map.json) explain the stages. The embedded Dolt database is authoritative, with [tested remote task recovery](docs/tracking.md). Committed JSONL is an interchange snapshot, not a complete database backup. Pinned Impeccable design guidance is used locally in a documented [restricted mode](docs/tooling/impeccable.json); its full runtime is not bundled.
 
 ## License
 
