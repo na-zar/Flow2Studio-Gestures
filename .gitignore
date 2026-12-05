@@ -1,0 +1,22 @@
+dist/
+__pycache__/
+*.pyc
+.DS_Store
+.idea/
+/Build-DMG.command
+/Build-and-Run.command
+.beads/dolt/
+.beads/*.lock
+.beads/*.log
+.beads/*.port
+.beads/*.pid
+.beads/credentials*
+node_modules/
+research-cache/
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+*.db
+.beads-credential-key
+.beads/proxieddb/
+*.gate.lock*
