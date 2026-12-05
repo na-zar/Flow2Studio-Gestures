@@ -1,39 +1,37 @@
-"""Current release integrity; no historical artifacts or hardware access."""
+"""Source-only policy and bridge guard; never accesses hardware."""
 from pathlib import Path
-import hashlib,json,re,struct
-root=Path(__file__).resolve().parents[1]
-sha=lambda data:hashlib.sha256(data).hexdigest()
-pins=json.loads((root/'firmware/source-pins.json').read_text())
-expected=set()
-for model in [68,84,100]:
- name=f'model-{model}-v14.json';raw=(root/'firmware-bundle'/name).read_bytes();meta=json.loads(raw)
- assert f'case {model}:return "{sha(raw)}"' in (root/'mac/FlowV14Registry.h').read_text()
- assert len(meta['images'])==2
- expected.add(name)
- for item in meta['images']:
-  data=(root/'firmware-bundle'/item['file']).read_bytes();expected.add(item['file'])
-  assert len(data)==262144 and sha(data)==item['sha256']
-  if item['id']==meta['target']:
-   assert data.count(bytes([model,0,9,20]))==1 and sha(data)==pins[str(model)]['target']
-  else:assert sha(data)==pins[str(model)]['factory']
- assert sha((root/f'firmware/patches-{model}.json').read_bytes())==pins[str(model)]['sources']
- stock=(root/f'firmware-bundle/factory-{model}-usb14.bin').read_bytes();target=(root/f'firmware-bundle/studio-v14-{model}.bin').read_bytes()
- assert meta['pages']==[o for o in range(0,len(stock),256) if stock[o:o+256]!=target[o:o+256]]
-assert {p.name for p in (root/'firmware-bundle').glob('*.bin')}=={x for x in expected if x.endswith('.bin')}
-assert not list(root.glob('CHANGELOG*'))
-assert (root/'LICENSE').read_text().startswith('MIT License\n')
-assert 'Copyright (c) 2026 BagaT2K' in (root/'LICENSE').read_text()
-assert 'MIT' in (root/'README.md').read_text()
-for name in ['PRIVACY.md','SECURITY.md','DISTRIBUTION.md','THIRD-PARTY-NOTICES.txt']:
- assert not (root/name).exists()
-assert 'app.flow2studio</string>' in (root/'scripts/build-app.sh').read_text()
-for name in ['scripts/build-dmg.sh','scripts/build-app.sh','scripts/check.sh']:
- assert (root/name).is_file()
-source=(root/'scripts/build-app.sh').read_text()
-assert '<string>1.0.2</string>' in source and 'FlowUpdates.m' in source
-# Every local C/Objective-C include must survive cleanup.
-for folder in ['mac','tests']:
- for path in (root/folder).iterdir():
-  if path.suffix not in ['.h','.m','.c']:continue
-  for name in re.findall(r'^\s*#(?:include|import)\s+"([^"]+)"',path.read_text(),re.M):assert (path.parent/name).is_file(),(path,name)
-print('Passed: current 68/84/100 binaries, source/catalog pins, release identity, exact version-only changes, page maps, clean package and all local includes.')
+import json
+import re
+import sys
+
+root = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(root / "scripts"))
+from distribution import collect_sources, policy
+
+files = {name for name, _ in collect_sources(root)}
+assert (root / "LICENSE").read_text().startswith("MIT License\n")
+assert "Copyright (c) 2026 BagaT2K" in (root / "LICENSE").read_text()
+for name in ["scripts/vendor/ds_store-1.3.1.dist-info/LICENSE", "scripts/vendor/mac_alias-LICENSE"]:
+    assert "Permission is hereby granted" in (root / name).read_text()
+    assert name in files
+assert "THIRD-PARTY-NOTICES.txt" in files and "docs/distribution.md" in files
+assert json.loads((root / "resources/update-config.json").read_text())["repository"] == ""
+assert not re.search(r'assets/|support-banner|kofi-button|support-qr', (root / "resources/index.html").read_text())
+firmware = (root / "mac/FlowFirmware.m").read_text()
+assert "FlowTransport" not in firmware and "#include" not in firmware
+assert "IOKit" not in firmware and "@interface FlowDFU" not in firmware
+studio = (root / "mac/Studio.m").read_text().split("didReceiveScriptMessage:", 1)[1]
+guard = studio.index("if(FlowFirmwareActionIsMutation(action))")
+status = studio.index('if([action isEqual:@"preparationStatus"])')
+enumeration = studio.index("FlowDevices()")
+assert guard < enumeration and status < enumeration
+assert "FlowFirmwarePrepare(" not in studio and "FlowFirmwareReadBackup(" not in studio
+# No removed local source include may be needed to build the export.
+for name in files:
+    path = root / name
+    if path.suffix not in {".h", ".m", ".c", ".inc"}:
+        continue
+    for include in re.findall(r'^\s*#(?:include|import)\s+"([^"]+)"', path.read_text(), re.M):
+        assert (path.parent / include).is_file(), (path, include)
+assert set(policy(root)["ui"]) == {name for name in files if name.startswith("resources/")}
+print("Passed: source-only policy, MIT/component notices, update isolation, firmware bridge denial before enumeration, local includes; no hardware tested.")

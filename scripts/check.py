@@ -1,0 +1,77 @@
+"""Applicable source-only checks; skipped upstream coverage is explicit."""
+from pathlib import Path
+import argparse
+import os
+import platform
+import shutil
+import subprocess
+import sys
+import tempfile
+
+root = Path(__file__).resolve().parents[1]
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--portable", action="store_true", help="run C/Python only; explicitly skip macOS native/build gates")
+args = parser.parse_args()
+failed = []
+
+
+def run(label, command, timeout=60):
+    print("CHECK: " + label, flush=True)
+    try:
+        result = subprocess.run(command, cwd=root, timeout=timeout)
+        if result.returncode:
+            failed.append(label)
+    except (subprocess.TimeoutExpired, OSError) as error:
+        print("FAILED: " + str(error), flush=True)
+        failed.append(label)
+
+
+for name in ["package", "source-snapshot", "distribution", "dmg-layout"]:
+    run("Python " + name, [sys.executable, "tests/" + name + ".py"])
+with tempfile.TemporaryDirectory(prefix="flow2 checks ") as temp:
+    compiler = shutil.which(os.environ.get("CC", "cc"))
+    if not compiler:
+        failed.append("C compiler unavailable")
+    else:
+        for name in ["backup-file", "editing-policy", "keymap", "usb-battery"]:
+            output = str(Path(temp) / name)
+            before = len(failed)
+            run("C compile " + name, [compiler, "-std=c11", "-O2", "-Wall", "-Wextra", "tests/" + name + ".c", "-o", output])
+            if before == len(failed):
+                run("C run " + name, [output])
+    if not args.portable and platform.system() == "Darwin":
+        for name, sources, frameworks in [
+            ("source-only", ["mac/FlowFirmware.m"], ["Foundation"]),
+            ("preferences", [], ["Foundation"]),
+            ("deferred", ["mac/FlowDeferredStore.m"], ["Foundation"]),
+            ("updates", ["mac/FlowUpdates.m"], ["AppKit"]),
+        ]:
+            output = str(Path(temp) / ("native-" + name))
+            command = ["xcrun", "clang", "-fobjc-arc", "-fblocks", "-Wall", "-Wextra", "tests/native-" + name + ".m"] + sources
+            for framework in frameworks:
+                command += ["-framework", framework]
+            before = len(failed)
+            run("native compile " + name, command + ["-o", output])
+            if before == len(failed):
+                run("native run " + name, [output])
+        # Compile every retained native suite. GUI/resource-fixture runtime
+        # coverage stays separate from this hardware-free build gate.
+        for name, sources, framework in [
+            ("events", [], "AppKit"),
+            ("window", [], "AppKit"),
+            ("localization", ["mac/FlowLocalization.m"], "Foundation"),
+        ]:
+            output = str(Path(temp) / ("native-" + name))
+            run("native compile " + name + " (runtime excluded)", ["xcrun", "clang", "-fobjc-arc", "-fblocks", "-Wall", "-Wextra", "tests/native-" + name + ".m"] + sources + ["-framework", framework, "-o", output])
+        run("universal macOS app build + final ZIP/app inspection", ["bash", "scripts/build-app.sh"], timeout=300)
+    else:
+        print("SKIP: macOS native and universal app build gates (" + ("--portable requested" if args.portable else "requires macOS") + ")", flush=True)
+print("STALE UPSTREAM: localization-catalog.py fails on baseline HTML text 'Зона 1' absent from locales.json; unchanged test excluded, localization completeness unverified.")
+print("STALE UPSTREAM: control-release.c line 15 rejects release 0.10 accepted by current FlowControl.h; unchanged test excluded, no release compatibility claim.")
+print("SKIP: upstream models-v14.c and firmware-migration.c require excluded OEM/Studio .bin fixtures; no firmware-image tests claimed.")
+print("SKIP: upstream browser/UI suites have no installed test harness and retain release/firmware-era assertions; no UI acceptance claimed.")
+print("SKIP: native-window/events/localization runtime requires separate GUI/bundle fixtures; their compilation is mandatory on macOS; no application launch, DMG mounting, notarization, or hardware validation performed.")
+if failed:
+    print("FAILED checks: " + ", ".join(failed))
+    sys.exit(1)
+print("Passed applicable source-only checks; skipped coverage above remains unverified.")

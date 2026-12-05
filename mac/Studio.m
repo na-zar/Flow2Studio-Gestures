@@ -353,6 +353,9 @@ static void FlowHIDEnqueue(dispatch_queue_t queue,dispatch_block_t block){
     NSDictionary *body=message.body;NSNumber *identifier=body[@"id"];NSString *action=body[@"action"];
     if(![identifier isKindOfClass:NSNumber.class]||![action isKindOfClass:NSString.class]||self.terminating)return;
     NSDictionary *args=[body[@"args"]isKindOfClass:NSDictionary.class]?body[@"args"]:@{};
+    // Reject before enumerating devices, opening a backup chooser, or touching DFU.
+    if(FlowFirmwareActionIsMutation(action)){[self reply:identifier result:nil error:FlowFirmwareUnavailableReason()];return;}
+    if([action isEqual:@"preparationStatus"]){[self reply:identifier result:FlowFirmwareStatus(nil) error:nil];return;}
     if([action isEqual:@"checkUpdates"]){FlowCheckUpdates([args[@"force"]boolValue],^(NSDictionary *result,NSString *error){[self reply:identifier result:result error:error?FlowLocalized(error):nil];});return;}
     if([action isEqual:@"openUpdate"]){BOOL opened=!self.firmwareBusy&&FlowOpenUpdate();[self reply:identifier result:opened?@{@"opened":@YES}:nil error:opened?nil:FlowLocalized(@"Не удалось открыть ссылку в браузере.")];return;}
     if([action isEqual:@"openExternal"]){
@@ -393,47 +396,6 @@ static void FlowHIDEnqueue(dispatch_queue_t queue,dispatch_block_t block){
     NSMutableArray *allDevices=[FlowDevices()mutableCopy];[allDevices addObjectsFromArray:FlowFirmwareDevices()];
     for(NSDictionary *d in allDevices)if([d[@"id"]isEqual:body[@"device"]]){selected=d;break;}
     if(!selected){[self reply:identifier result:nil error:FlowLocalized(@"Устройство отключено")];return;}
-    if([action isEqual:@"preparationStatus"]){[self reply:identifier result:FlowFirmwareStatus(selected) error:nil];return;}
-    if([action isEqual:@"prepareKeyboard"]||[action isEqual:@"restoreFirmware"]||[action isEqual:@"restoreBackup"]||[action isEqual:@"installOEM14"]||[action isEqual:@"rollbackOEM14"]){
-        [self.macroRecorder stopNotifying:YES reason:FlowLocalized(@"Запись остановлена перед подготовкой клавиатуры.")];
-        unsigned restoreMode=[action isEqual:@"restoreFirmware"]?1:[action isEqual:@"restoreBackup"]?2:[action isEqual:@"installOEM14"]?3:[action isEqual:@"rollbackOEM14"]?4:0;BOOL restore=restoreMode!=0;NSDictionary *status=FlowFirmwareStatus(selected);
-        if(![status[@"available"]boolValue]||(!restore&&![status[@"canPrepare"]boolValue])||(restore&&(!(restoreMode==1?[status[@"canRestoreFactory"]boolValue]:[status[@"canRestore"]boolValue])||(![status[@"wired"]boolValue]&&![status[@"recovery"]boolValue])))){[self reply:identifier result:nil error:status[@"message"]?:FlowLocalized(@"Подключите клавиатуру кабелем для подготовки.")];return;}
-        NSString *consentToken=[args[@"confirmationToken"]isKindOfClass:NSString.class]?args[@"confirmationToken"]:nil;
-        NSDictionary *proposal=self.firmwareConfirmation;
-        if(consentToken&&!flow_firmware_consent_valid(NSProcessInfo.processInfo.systemUptime,[proposal[@"deadline"]doubleValue],self.selectionGeneration,[proposal[@"generation"]unsignedLongLongValue],[proposal[@"token"]isEqual:consentToken],[proposal[@"action"]isEqual:action]&&[proposal[@"device"]isEqual:selected[@"id"]])){self.firmwareConfirmation=nil;[self reply:identifier result:nil error:FlowLocalized(@"Подтверждение устарело или устройство изменилось. Откройте окно обновления заново. Запись не начата.")];return;}
-        NSDictionary *chosenBackup=restoreMode==2&&consentToken?proposal[@"backup"]:nil;
-        if(restoreMode==2&&!consentToken){
-            NSOpenPanel *panel=[NSOpenPanel openPanel];panel.title=FlowLocalized(@"Выберите резервную копию прошивки");panel.message=FlowLocalized(@"Выберите original.bin, before.bin или другой сохранённый полный образ Flow 2 68, 84 или 100.");panel.prompt=FlowLocalized(@"Выбрать копию");panel.allowedContentTypes=@[[UTType typeWithFilenameExtension:@"bin"]?:UTTypeData];panel.canChooseFiles=YES;panel.canChooseDirectories=NO;panel.allowsMultipleSelection=NO;
-            panel.directoryURL=[NSURL fileURLWithPath:[NSHomeDirectory()stringByAppendingPathComponent:@"Library/Application Support/Flow2Studio/FirmwareBackups"]isDirectory:YES];
-            if([panel runModal]!=NSModalResponseOK){[self reply:identifier result:@{@"cancelled":@YES}error:nil];return;}
-            NSError *backupError=nil;chosenBackup=FlowFirmwareReadBackup(panel.URL,&backupError);
-            if(!chosenBackup){[self reply:identifier result:nil error:backupError.localizedDescription];return;}
-        }
-        if(!flow_firmware_backup_selection_valid(restoreMode,[selected[@"bootloader"]boolValue],[chosenBackup[@"model"]intValue],[selected[@"model"]intValue],[chosenBackup[@"image"]isKindOfClass:NSData.class]&&[chosenBackup[@"image"]length]==262144)){self.firmwareConfirmation=nil;[self reply:identifier result:nil error:FlowLocalized(@"Резервная копия относится к другой модели клавиатуры. Запись не начата.")];return;}
-        if(!consentToken){
-            NSString *title=restoreMode==3?FlowLocalized(@"Установить заводскую Lofree 0.14?"):restoreMode==4?FlowLocalized(@"Вернуть прошивку до обновления?"):restoreMode==1?FlowLocalized(@"Установить заводскую прошивку?"):restoreMode==2?FlowLocalized(@"Восстановить из копии?"):FlowLocalized(@"Подготовить клавиатуру?");
-            NSString *model=chosenBackup[@"model"]?:status[@"model"]?:selected[@"model"]?:@"";
-            NSString *installDetails=[FlowLocalized(@"Flow 2 %@ → Studio 0.9 на официальной базе Lofree 0.14.\n\nПри ошибке записи Studio попытается вернуть прежний образ. Сохранённую копию можно выбрать вручную. Оставьте USB подключённым и закройте VIA.") stringByReplacingOccurrencesOfString:@"Studio 0.9" withString:@"Studio 0.10"];
-            NSString *details=restoreMode==0?[NSString stringWithFormat:installDetails,model]:restoreMode==1?[NSString stringWithFormat:FlowLocalized(@"Будет установлена заводская Lofree 0.14 для Flow 2 %@ без расширений Studio. Текущая прошивка будет сохранена и проверена. Не отключайте USB."),model]:restoreMode==2?[NSString stringWithFormat:FlowLocalized(@"Файл: %@\nПрошивка: %@\nМодель: Flow 2 %@\n\nТекущий образ будет сохранён перед восстановлением. Не отключайте USB."),chosenBackup[@"file"],FlowLocalized(chosenBackup[@"label"]),model]:FlowLocalized(@"Будет восстановлена проверенная прошивка, сохранённая перед обновлением. Используйте тот же USB-порт. Для другого порта выберите before.bin вручную. Не отключайте USB.");
-            NSString *token=NSUUID.UUID.UUIDString;
-            self.firmwareConfirmation=@{@"token":token,@"action":action,@"device":selected[@"id"],@"generation":@(self.selectionGeneration),@"deadline":@(NSProcessInfo.processInfo.systemUptime+120),@"backup":chosenBackup?:@{}};
-            NSString *warning=FlowLocalized(@"Обновление выполняется на ваш страх и риск. При ошибке Studio попытается восстановить прежнюю прошивку из проверенной копии. При отключении питания, потере USB или неисправности устройства откат может потребовать отдельного восстановления и не гарантируется.");
-            [self reply:identifier result:@{@"confirmation":@{@"token":token,@"title":title,@"details":details,@"warning":warning,@"model":selected[@"model"]?:@"",@"confirmLabel":restoreMode==3?FlowLocalized(@"Установить 0.14"):restore?FlowLocalized(@"Восстановить"):FlowLocalized(@"Обновить прошивку")}}error:nil];return;
-        }
-        self.firmwareConfirmation=nil; // Single use, bound to action/device/selection generation.
-        // A cached extension belongs to the pre-flash firmware. Invalidate it
-        // after confirmation, including interrupted operations, before reconnect.
-        NSMutableDictionary *verified=[[NSUserDefaults.standardUserDefaults dictionaryForKey:@"verifiedCapabilities.v1"]mutableCopy]?:[NSMutableDictionary dictionary];
-        if(selected[@"key"]){[verified removeObjectForKey:selected[@"key"]];[NSUserDefaults.standardUserDefaults setObject:verified forKey:@"verifiedCapabilities.v1"];}
-        self.firmwareBusy=YES;[self stopEditing];self.selectionGeneration++;[self.bleBattery cancel];FlowBLESerialReset();self.battery=nil;[self renderStatus];
-        FlowHIDEnqueue(self.worker,^{
-            IOPMAssertionID power=kIOPMNullAssertionID;IOReturn assertion=IOPMAssertionCreateWithName(kIOPMAssertionTypePreventUserIdleSystemSleep,kIOPMAssertionLevelOn,CFSTR("Flow 2 keyboard preparation"),&power);
-            NSError *error=nil;NSDictionary *result=nil;
-            if(assertion==kIOReturnSuccess){result=FlowFirmwarePrepare(selected,restoreMode,chosenBackup[@"image"],^(NSDictionary *step){dispatch_async(dispatch_get_main_queue(),^{[self reply:@0 result:@{@"preparation":step}error:nil];});},&error);IOPMAssertionRelease(power);}
-            else error=[NSError errorWithDomain:@"Flow2Firmware" code:1 userInfo:@{NSLocalizedDescriptionKey:FlowLocalized(@"Не удалось удержать Mac от автоматического сна. Подготовка не начата.")}];
-            dispatch_async(dispatch_get_main_queue(),^{self.firmwareBusy=NO;if(result&&![result[@"cancelled"]boolValue])[self.deferred clear:selected[@"key"]];self.selected=nil;[self reply:identifier result:result error:error.localizedDescription];});
-        });return;
-    }
     if([action isEqual:@"cachedState"]){NSDictionary *caps=[NSUserDefaults.standardUserDefaults dictionaryForKey:@"verifiedCapabilities.v1"][selected[@"key"]];if(caps&&![caps[@"profile"][@"zoneAnimationsSupported"]boolValue]&&[caps[@"effect"]unsignedIntValue]>1){NSMutableDictionary *m=[caps mutableCopy];m[@"effect"]=@1;m[@"waveSpeed"]=@1;m[@"effectFamily"]=@"zones-v1";caps=m;}[self reply:identifier result:@{@"caps":caps?:NSNull.null,@"jobs":[self.deferred jobs:selected[@"key"]]} error:nil];return;}
     if([action isEqual:@"clearDeferred"]){[self.deferred clear:selected[@"key"]];[self publishDeferred];[self reply:identifier result:@{@"cleared":@YES} error:nil];return;}
     if([action isEqual:@"initializeLayers"]&&[[NSUserDefaults.standardUserDefaults arrayForKey:@"initializedLayers.v1"]containsObject:selected[@"key"]]){[self reply:identifier result:@{@"initialized":@YES,@"changedLayers":@[]} error:nil];return;}

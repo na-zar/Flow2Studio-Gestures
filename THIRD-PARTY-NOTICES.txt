@@ -1,0 +1,23 @@
+Flow2Studio Gestures - source-only derivative
+
+Original Flow2Studio source: Copyright (c) 2026 BagaT2K.
+MIT License; the complete original notice is preserved in LICENSE.
+Source reference: https://github.com/BagaT2K/Flow2Studio
+Exported revision: ee11eeb92d925462991270da06c0dc09e1cbf0d9
+See docs/upstream-export.json for the original export inventory. This is a
+fresh source export, without the upstream Git history or GitHub fork ancestry.
+
+Packaging-only Python components (included as source in the source ZIP):
+- ds_store 1.3.1, https://github.com/dmgbuild/ds_store, MIT.
+  Full notice: scripts/vendor/ds_store-1.3.1.dist-info/LICENSE
+- mac_alias 2.2.0, https://github.com/dmgbuild/mac_alias, MIT.
+  Full notice: scripts/vendor/mac_alias-LICENSE
+See scripts/vendor/NOTICE.md. Their original notices are preserved verbatim.
+These modules are not imported by the application. Copies of their notices
+are included in the app's Legal folder for convenience.
+
+No OEM or Studio firmware images, OEM byte-patch/overlay JSON, upstream icon,
+donation/support images, QR codes, or other upstream artwork are included.
+Attribution is not a claim of permission to redistribute those excluded
+assets or firmware. Product names identify compatible hardware; no upstream
+or manufacturer endorsement is implied.

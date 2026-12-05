@@ -6,27 +6,7 @@ import json
 import re
 import zipfile
 
-SOURCE_DIRS = ("mac", "resources", "firmware", "firmware-bundle", "localization", "scripts", "images")
-ROOT_FILES = ("LICENSE", "README.md", "Build-DMG.command", "Flow2Studio.icns", ".gitignore")
-
-
-def collect_sources(root):
-    root = Path(root).resolve()
-    files = [root / name for name in ROOT_FILES]
-    for name in SOURCE_DIRS:
-        files.extend((root / name).rglob("*"))
-    selected = {}
-    for file in files:
-        relative = file.relative_to(root)
-        if any(part in ("__pycache__", ".git", "node_modules", "dist") for part in relative.parts):
-            continue
-        if file.name == ".DS_Store" or file.name.startswith(".env") or file.suffix in (".pyc", ".p12", ".pfx", ".key"):
-            continue
-        if file.is_symlink():
-            raise ValueError("Source snapshot must not follow symlinks: " + str(relative))
-        if file.is_file():
-            selected[relative.as_posix()] = file
-    return sorted(selected.items())
+from distribution import collect_sources
 
 
 def snapshot(root, destination, archive=None):
@@ -37,7 +17,9 @@ def snapshot(root, destination, archive=None):
     # Read each file once; the archived bytes and their recorded hashes are identical.
     contents = [(name, file, file.read_bytes()) for name, file in sources]
     manifest = {
-        "format": 1,
+        "format": 2,
+        "sourceOnly": True,
+        "applicationIdentifier": "io.github.na-zar.Flow2StudioGestures",
         "applicationVersion": version,
         "license": "MIT for original project code; third-party components retain their own terms",
         "purpose": "Build input inventory; not a signature or proof of executable equivalence",
