@@ -1,9 +1,25 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import { PreviewAdapter, ObsoleteRequest, type FixtureTransport, type Request } from '../src/adapter.js';
 import { Editor } from '../src/editor.js';
 import { PreviewFixture } from '../src/fixture.js';
-import { canSave, DEVICES, dirty, initialConfig, phaseText, profileOf, initialDocument, validDocument, validConfig } from '../src/model.js';
+import { ACTIONS, canSave, DEVICES, dirty, initialConfig, phaseText, profileOf, initialDocument, validDocument, validConfig } from '../src/model.js';
+
+test('the full Preview action vocabulary matches the existing touch catalog', () => {
+  const context = { window: {} as { flowActions?: { groups: (...args: unknown[]) => [string, [number, string][]][] } }, label: (usage: number) => `Key ${usage}` };
+  runInNewContext(readFileSync('../resources/actions.js', 'utf8'), context);
+  const existing = [0, ...context.window.flowActions!.groups('touch', 16, 6, true).flatMap(([, items]) => items.map(([id]) => id))].sort((a, b) => a - b);
+  assert.deepEqual(ACTIONS.map(([id]) => id).sort((a, b) => a - b), existing);
+  assert.equal(ACTIONS.length, 150);
+  assert.equal(new Set(ACTIONS.map(([id]) => id)).size, 150);
+  assert(ACTIONS.every(([, label]) => typeof label === 'string' && label.length > 0));
+  for (const [id] of ACTIONS) {
+    const document = initialDocument(); document.profiles[3].actions[1][12] = id;
+    assert(validDocument(document), `Existing action ${id} rejected`);
+  }
+});
 
 class ControlledTransport implements FixtureTransport {
   readonly kind = 'fixture' as const;

@@ -2,9 +2,8 @@
 
 Date: 2026-12-05. Implementation sub-agent for the dedicated coordinator. Scope:
 new `frontend/**` plus this report only. Purpose: a finite, reviewable offline
-React gesture editor slice before native integration. Tool/model provenance:
-T3 Code Codex harness, gpt-6.1-sol; shell, npm registry metadata, direct GitHub
-source/license retrieval, TypeScript/Vite and Node/jsdom tests. No subagents.
+React gesture editor slice before native integration. Tools: shell, npm registry metadata, direct GitHub source/license retrieval,
+TypeScript/Vite and Node/jsdom tests.
 
 The coordinator relayed the user's definitive decision, “i want fully independent
 mappings, let’s do it properly.” This implementation follows that decision: all
@@ -75,8 +74,7 @@ Warnings remain visible and were not suppressed. They are not WebKit acceptance.
 ## Sources and design review
 
 Read PRODUCT.md, DESIGN.md, ADR 0001 and the existing action/bridge implementation.
-Used the coordinator-installed modified Impeccable **4.13.1-local-guidance.1** at
-`/Users/nazar/.t3/scratch/2026-12-05-you-are-the-dedicated-coordinator-329eff79/.agents/skills/impeccable/SKILL.md`,
+Used the coordinator-installed modified Impeccable **4.13.1-local-guidance.1** from the project-local skill,
 plus `reference/operate.md`, `reference/mode-operate.md` and
 `reference/craft-floor.md`. This is the Apache-2.0 documentation derivative pinned
 to `pbakaus/impeccable@fd00b34ef636a3b69b82e500b18370664dc9274e`.
@@ -100,3 +98,27 @@ performance measurements and physical hardware remain **unverified**. jsdom
 is not a browser engine and its test-only ResizeObserver stub has no layout.
 No browser tool, native app or localhost server was opened. No hardware readiness,
 firmware installation or durable save behavior is claimed.
+
+## Coordinator integration additions
+
+The integrated Preview retains all 150 existing action IDs, including keys,
+modifiers, macros and touch profiles. Grouped selectors replace the initial
+common-action subset; a regression compares the IDs with the original shared
+action catalog. Preview never executes an action. Key/macro/profile selections
+are checked across profile/Fn navigation.
+
+The fixture document retains its explicit Preview identity and presentation
+order: up, tap, down, long, alternate-up, alternate-down. It is not the C
+GCFG snapshot from docs/independent-mapping-contract.md, whose canonical order
+is tap, long, up, down, alternate-up, alternate-down. No converter or native
+serialization is implied: future integration must map named slots explicitly
+and verify cross-language golden fixtures before any device writes.
+
+Root CI separately runs frontend clean-install/typecheck/build/tests. The
+source-only app still uses the legacy entry and bundles no Preview JavaScript.
+All runtime/native/browser and physical acceptance gaps above remain open.
+
+Coordinator verification: clean installed dependency graph, typecheck, offline build,
+static invariants and **28 frontend tests passed** after the complete action
+catalogue integration. The root gate additionally runs the independent C core
+checks at O0/O2 and under ASan/UBSan; no native/browser rendering is implied.

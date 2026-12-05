@@ -3,7 +3,13 @@ import * as Collapsible from '@radix-ui/react-collapsible';
 import { Switch } from './components/switch.js';
 import type { Editor } from './editor.js';
 import { PreviewFixture, SCENARIOS, type Scenario } from './fixture.js';
-import { ACTIONS, canSave, DEVICES, dirty, editable, phaseText, profileOf, GESTURES, PRESETS, type Preset, type ZoneCount } from './model.js';
+import { ACTION_GROUPS, canSave, DEVICES, dirty, editable, phaseText, profileOf, GESTURES, PRESETS, type Preset, type ZoneCount } from './model.js';
+
+function ActionOptions({ stationary }: { stationary: boolean }) {
+  return ACTION_GROUPS.map(([group, actions]) => <optgroup label={group} key={group}>
+    {actions.filter(([id]) => !stationary || id !== 7).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+  </optgroup>);
+}
 
 function Boundary({ name, value, min, max, disabled, onChange, onValidity }: {
   name: string; value: number; min: number; max: number; disabled: boolean;
@@ -103,10 +109,10 @@ export function App({ editor, fixture }: { editor: Editor; fixture: PreviewFixtu
               <div><label htmlFor={`action-${index}`}>{name}</label><p>{index === 1 ? 'One touch on this zone' : index === 0 ? 'Toward the top of the strip' : 'Toward the bottom of the strip'}</p></div>
               <select id={`action-${index}`} aria-label={`${fn ? 'Fn' : 'Normal'} zone ${selectedZone + 1} ${name}`} disabled={!enabled}
                 value={draft.actions[mode][selectedZone * 6 + index]} onChange={e => editor.edit(c => { profileOf(c).actions[mode][selectedZone * 6 + index] = Number(e.target.value); })}>
-                {ACTIONS.filter(([id]) => index !== 1 || id !== 7).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+                <ActionOptions stationary={index === 1} />
               </select>
             </div>)}
-            <p className="hint">Common legacy actions only in this slice. Key, macro and profile actions remain in the existing editor.</p>
+            <p className="hint">Existing media, key, macro and profile assignments. Preview saves never execute an action.</p>
           </section>
           <Collapsible.Root open={advanced} onOpenChange={setAdvanced} className="advanced settings-section">
             <Collapsible.Trigger className="disclosure" type="button"><span>Advanced settings</span><span aria-hidden="true">{advanced ? '−' : '+'}</span></Collapsible.Trigger>
@@ -124,7 +130,7 @@ export function App({ editor, fixture }: { editor: Editor; fixture: PreviewFixtu
                     <label htmlFor={`action-${index}`}>{name}</label>
                     <select id={`action-${index}`} aria-label={`${fn ? 'Fn' : 'Normal'} zone ${selectedZone + 1} ${name}`} disabled={!enabled}
                       value={draft.actions[mode][selectedZone * 6 + index]} onChange={e => editor.edit(c => { profileOf(c).actions[mode][selectedZone * 6 + index] = Number(e.target.value); })}>
-                      {ACTIONS.filter(([id]) => index !== 3 || id !== 7).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+                      <ActionOptions stationary={index === 3} />
                     </select>
                   </div>; })}
                   <p className="hint">Preview only. Onboard storage and negotiated runtime support are unproven. No Fn sharing, profile removal, firmware install or native save is implied.</p>

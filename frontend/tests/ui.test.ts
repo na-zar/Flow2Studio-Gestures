@@ -80,6 +80,22 @@ test('three-zone boundaries expose labels, units, numeric alternative and bounds
   assert.equal(document.querySelectorAll('.independent-gestures select').length, 3);
   assert.equal(profileOf(editor.getSnapshot().draft).actions[0].length, 18); assert.equal(fixture.requests.length, 0);
 });
+test('keys, macros and profile actions remain independent through navigation', async t => {
+  const { editor, fixture } = await mount(t);
+  await act(async () => { document.querySelectorAll<HTMLInputElement>('input[name="zone-count"]')[2].click(); });
+  await click('.zone-strip button:nth-child(3)'); await click('#fn-layer'); await click('.disclosure');
+  await select('#action-3', '68'); await select('#action-4', '335'); await select('#action-5', '339');
+  assert.deepEqual(profileOf(editor.getSnapshot().draft).actions[1].slice(15, 18), [68, 335, 339]);
+  await click('#fn-layer');
+  assert.deepEqual(profileOf(editor.getSnapshot().draft).actions[0].slice(15, 18), [0, 0, 0]);
+  await act(async () => { document.querySelectorAll<HTMLInputElement>('input[name="zone-count"]')[0].click(); });
+  await act(async () => { document.querySelectorAll<HTMLInputElement>('input[name="zone-count"]')[2].click(); });
+  await click('#fn-layer');
+  assert.equal(element<HTMLSelectElement>('#action-3').value, '68');
+  assert.equal(element<HTMLSelectElement>('#action-4').value, '335');
+  assert.equal(element<HTMLSelectElement>('#action-5').value, '339');
+  assert.equal(fixture.requests.length, 0);
+});
 test('error recovery stays visible when Advanced is collapsed and drafts survive selection', async t => {
   const { fixture, editor } = await mount(t);
   fixture.scenario = 'error'; await select('#action-0', '3');

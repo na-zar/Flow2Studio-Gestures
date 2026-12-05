@@ -1,11 +1,42 @@
 export type ZoneCount = 1 | 2 | 3;
 export type TouchConfig = { count: ZoneCount; b1: number; b2: number; actions: [number[], number[]] };
-// Wire IDs from resources/actions.js, common non-macro actions only in this slice.
-export const ACTIONS = [
+// The complete existing touch vocabulary; IDs match resources/actions.js and
+// firmware action_valid. The Preview never executes these actions.
+const COMMON_ACTIONS = [
   [0, 'Unassigned'], [1, 'Volume up'], [2, 'Volume down'], [3, 'Toggle mute'],
   [4, 'Play / pause'], [5, 'Next track'], [6, 'Previous track'], [7, 'Scrolling'],
   [9, 'Screen brightness up'], [10, 'Screen brightness down'],
 ] as const;
+function keyLabel(usage: number): string {
+  if (usage >= 4 && usage <= 29) return String.fromCharCode(65 + usage - 4);
+  if (usage >= 30 && usage <= 38) return String(usage - 29);
+  if (usage === 39) return '0';
+  if (usage >= 58 && usage <= 69) return `F${usage - 57}`;
+  if (usage >= 104 && usage <= 115) return `F${usage - 91}`;
+  const names: Record<number, string> = {
+    40: 'Enter', 41: 'Escape', 42: 'Backspace', 43: 'Tab', 44: 'Space',
+    45: 'Minus', 46: 'Equal', 47: 'Left bracket', 48: 'Right bracket',
+    49: 'Backslash', 50: 'Non-US hash', 51: 'Semicolon', 52: 'Quote',
+    53: 'Grave accent', 54: 'Comma', 55: 'Period', 56: 'Slash', 57: 'Caps Lock',
+    70: 'Print Screen', 71: 'Scroll Lock', 72: 'Pause', 73: 'Insert', 74: 'Home',
+    75: 'Page Up', 76: 'Delete', 77: 'End', 78: 'Page Down', 79: 'Right arrow',
+    80: 'Left arrow', 81: 'Down arrow', 82: 'Up arrow', 83: 'Num Lock',
+    84: 'Keypad divide', 85: 'Keypad multiply', 86: 'Keypad minus',
+    87: 'Keypad plus', 88: 'Keypad Enter', 98: 'Keypad 0', 99: 'Keypad decimal',
+    100: 'Non-US backslash', 101: 'Application', 102: 'Power', 103: 'Keypad equal',
+  };
+  return usage >= 89 && usage <= 97 ? `Keypad ${usage - 88}` : names[usage];
+}
+type ActionItem = readonly [number, string];
+export const ACTION_GROUPS: readonly (readonly [string, readonly ActionItem[]])[] = [
+  ['Common actions', COMMON_ACTIONS],
+  ['Keys', Array.from({ length: 112 }, (_, i) => [i + 68, keyLabel(i + 4)] as const)],
+  ['Modifiers', ['Left Control', 'Left Shift', 'Left Option / Alt', 'Left Command / Win',
+    'Right Control', 'Right Shift', 'Right Option / Alt', 'Right Command / Win'].map((name, i) => [288 + i, name] as const)],
+  ['Macros', Array.from({ length: 16 }, (_, i) => [320 + i, `Macro ${i + 1}`] as const)],
+  ['Touch profiles', ['1-zone profile', '2-zone profile', '3-zone profile', 'Next touch profile'].map((name, i) => [336 + i, name] as const)],
+];
+export const ACTIONS: readonly ActionItem[] = ACTION_GROUPS.flatMap(([, items]) => items);
 export const PRESETS = {
   volume: { label: 'Volume', actions: [1, 0, 2] },
   scroll: { label: 'Scrolling', actions: [7, 0, 7] },

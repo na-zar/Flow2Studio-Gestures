@@ -13,6 +13,7 @@ IDENTITY = "io.github.na-zar.Flow2StudioGestures"
 # These are local development state, never archive inputs. Do not inspect Beads.
 IGNORED_ROOTS = {".git", ".beads", ".beads.gate.lock", ".dolt", ".coordination", ".agents", "dist", "node_modules", "research-cache"}
 IGNORED_CACHE = {"__pycache__", ".DS_Store"}
+LOCAL_BUILD_PATHS = {"frontend/node_modules", "frontend/.test-output"}
 FORBIDDEN_SUFFIXES = {".bin", ".hex", ".uf2", ".dfu", ".icns", ".png", ".jpg", ".jpeg", ".gif", ".zip", ".dmg", ".p12", ".pfx", ".key"}
 
 
@@ -63,6 +64,8 @@ def collect_sources(root):
             relative = path.relative_to(root)
             name = relative.as_posix()
             if len(relative.parts) == 1 and entry.name in IGNORED_ROOTS:
+                continue
+            if name in LOCAL_BUILD_PATHS:
                 continue
             if entry.is_symlink():
                 raise ValueError("Distribution must not follow symlinks: " + name)

@@ -20,6 +20,12 @@ contradicted by the actual implementation**. Those host tests remain useful
 conditional algorithm tests; they are not hardware persistence safety evidence.
 Adding room for the 126-byte evaluated layout would not fix this backend.
 
+The coordinator added `tests/gesture-storage-mirror.c`, a deterministic
+counterexample using the actual included `nv_write_bytes` helper and a
+mirror-first failing-write mock. It demonstrates a failed write changing RAM,
+an identical retry reporting success without backing IO, and loss after a
+modeled reload. It is not full OEM/SPI execution or hardware proof.
+
 The best further allocation investigation is an independently owned erase block
 on the external storage, **if one exists and its ownership can be proved**.
 The next 64 KiB-aligned address is only a search candidate, not an allocation.
@@ -28,8 +34,7 @@ are not established here. No hardware probe or access was performed.
 
 ## Provenance and reproducibility
 
-Read-only original checkout:
-`/Users/nazar/.t3/scratch/2026-12-05-hey-i-have-lofree-flow-b774a1f8/Flow2Studio`.
+The original upstream checkout was inspected read-only.
 Its HEAD was verified as
 `ee11eeb92d925462991270da06c0dc09e1cbf0d9`.
 Public source permalink base:
