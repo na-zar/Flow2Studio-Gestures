@@ -20,3 +20,5 @@ research-cache/
 .beads-credential-key
 .beads/proxieddb/
 *.gate.lock*
+
+.coordination/

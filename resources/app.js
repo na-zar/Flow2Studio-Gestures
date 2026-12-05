@@ -232,29 +232,19 @@ const setupPhases={entering:'Подключаемся для подготовк�
 function preparationProgress(step){if(step.phase==='busy'){toast('Дождитесь завершения подготовки клавиатуры');return;}state.setup.step=step;renderPreparation();}
 function renderPreparation(){
  const root=$('preparationCard');root.hidden=!state.selected;if(!state.selected)return;
- const setup=state.setup,info=setup.info||{},phase=setup.phase,ready=phase==='ready',working=phase==='working';
- $('firmwareConfirmation').textContent=state.caps?.profileSupported?(state.cachedCapabilities?'Ранее подтверждена Studio '+(state.caps.profile?.firmwareVersion||'')+' · ожидаем связь':'✓ Прошивка Studio '+(state.caps.profile?.firmwareVersion||'')+' подтверждена клавиатурой'):info.oem14Installed?'Заводская Lofree 0.14 · расширения Studio отключены':'Прошивка Studio не подтверждена · настройки заблокированы';
- $('preparationTitle').textContent=ready?'Клавиатура готова к работе':phase==='restored'?(setup.restoreMode==='oem14'?'Заводская Lofree 0.14 установлена':setup.restoreMode==='factory'?'Оригинальная прошивка восстановлена':'Прежняя прошивка восстановлена'):phase==='failed'?'Подготовка остановлена':state.selected.bootloader?'Восстановление клавиатуры':state.caps?.profileSupported?'Расширенные настройки доступны':'Один раз подготовим клавиатуру.';
- $('preparationDescription').textContent=ready?'Настраивайте её по USB, Bluetooth или через приёмник 2.4 ГГц. Вы можете оставить кабель подключённым или перейти на беспроводное соединение.':phase==='restored'?(setup.restoreMode==='oem14'?'Установлена заводская Lofree 0.14. Для возврата прежней версии выберите сохранённую копию.':setup.restoreMode==='factory'?'Оригинальная прошивка возвращена и проверена. Расширенные настройки Studio отключены.':'Сохранённая прошивка возвращена и проверена. Назначения и функции зависят от этой версии прошивки.'):setup.message||(state.caps?.profileSupported?'Клавиатура уже подготовлена. Настройки доступны через текущее подключение.':info.message)||'Проверяем доступные способы подключения…';
- $('preparationSteps').hidden=ready||phase==='restored'||!!state.caps?.profileSupported;
- $('preparationProgress').hidden=!working;
- const step=setup.step||{},progress=step.total?Math.max(0,Math.min(100,Math.round(100*step.done/step.total))):0;
- $('preparationProgressLabel').textContent=setupPhases[step.phase]||'Проверяем подключение…';$('preparationMeter').style.width=progress+'%';$('preparationProgress').setAttribute('aria-valuenow',progress);
- const needsEditingUpgrade=!!state.caps?.profileSupported&&(state.caps.profile?.firmwareVersion!=='0.10'||!state.caps.profile?.advancedSupported||(state.selected.connection==='USB'&&!state.caps.profile?.usbBatteryRefreshSupported)||!state.caps.profile?.fillAnimationSupported||!state.caps.profile?.bootEntryPreserved||!state.caps.profile?.independentIndicatorSupported||!state.caps.profile?.base14);
- const expanded=working||(setup.expanded??(!state.caps?.profileSupported||needsEditingUpgrade||phase==='failed'||phase==='restored'));setDisclosure($('preparationBody'),expanded);$('togglePreparation').setAttribute('aria-expanded',String(expanded));$('togglePreparation').disabled=working;root.classList.toggle('collapsed',!expanded);
- $('prepareKeyboard').hidden=working||(!needsEditingUpgrade&&(ready||!!state.caps?.profileSupported));$('prepareKeyboard').disabled=state.busy||!info.canPrepare||!info.available;
- if(needsEditingUpgrade&&state.selected.connection==='USB'&&state.caps.profile?.advancedSupported&&!state.caps.profile?.usbBatteryRefreshSupported)$('preparationDescription').textContent='Доступно расширение 0.9: новые анимации и чтение процента заряда по USB. Обновление сохраняет настройки и резервную копию.';
- if(needsEditingUpgrade&&state.caps?.profile?.usbBatteryRefreshSupported&&!state.caps?.profile?.animationsSupported)$('preparationDescription').textContent='Доступно расширение 0.9: волны сверху вниз, снизу вверх, туда-обратно и плавный перелив. Для обновления подключите USB в проводном режиме.';
- if(needsEditingUpgrade&&state.caps?.profile?.base14&&state.caps?.profile?.bootEntryPreserved)$('preparationDescription').textContent='Studio firmware 0.10 adds Touch Bar profiles. Connect in wired USB mode to update.';
- if(state.caps?.profileSupported&&['3.9','3.10'].includes(state.caps.profile?.firmwareVersion))$('preparationDescription').textContent='Доступно исправление 0.9 для входа в загрузчик. Для уже установленного 3.9/3.10 удерживайте Fn, затем левый Shift и нажмите Esc. После появления устройства восстановления можно обновить расширение или вернуть оригинал.';
- if(needsEditingUpgrade&&!state.caps?.profile?.base14)$('preparationDescription').textContent='Переход на Studio 0.9 на официальной базе Lofree 0.14. Перед записью сохраним и проверим текущую прошивку для отката.';
- $('prepareKeyboard').textContent=needsEditingUpgrade?'Обновить расширение':state.selected.bootloader?'Продолжить подготовку':'Подготовить клавиатуру';
- $('restoreFirmware').hidden=!['68','84','100'].includes(state.selected.model)&&!info.recovery; 
- $('restoreBackup').hidden=!['68','84','100'].includes(state.selected.model)&&!info.recovery;$('restoreBackup').disabled=state.busy||!info.canRestore||!(info.wired||info.recovery);$('restoreFirmware').disabled=state.busy||!(info.canRestoreFactory??info.canRestore)||!(info.wired||info.recovery);
- $('installOEM14').hidden=!info.canInstallOEM14;$('installOEM14').disabled=state.busy;
- $('firmwareBackups').hidden=!info.canRestore&&!info.backupExists;$('firmwareBackups').disabled=state.busy;
- $('preparationCableNote').hidden=!working;
- root.classList.toggle('prepared',!!state.caps?.profileSupported&&!working&&!ready&&phase!=='failed');
+ const setup=state.setup,info=setup.info||{};
+ // This derivative deliberately supports configuration without firmware writes.
+ // Enforce the product policy even before preparationStatus arrives or after a
+ // stale/legacy capability reply. The native bridge independently rejects writes.
+ const compatible=!!state.caps?.profileSupported&&!state.cachedCapabilities;
+ $('firmwareConfirmation').textContent=compatible?'Compatible Studio firmware confirmed by keyboard':'Compatible Studio firmware has not been confirmed';
+ $('preparationTitle').textContent=compatible?'Keyboard configuration available':'Firmware installation unavailable';
+ $('preparationDescription').textContent='Firmware installation and restore are disabled in this build. You can configure a keyboard that already has compatible Studio firmware.';
+ for(const id of ['prepareKeyboard','restoreFirmware','restoreBackup','installOEM14']){$(id).hidden=true;$(id).disabled=true;}
+ $('preparationSteps').hidden=true;$('preparationProgress').hidden=true;$('preparationCableNote').hidden=true;
+ $('firmwareBackups').hidden=!info.backupExists;$('firmwareBackups').disabled=state.busy;
+ const show=setup.expanded??!compatible;setDisclosure($('preparationBody'),show);$('togglePreparation').setAttribute('aria-expanded',String(show));$('togglePreparation').disabled=false;
+ root.classList.toggle('collapsed',!show);root.classList.toggle('prepared',compatible);
 }
 async function loadPreparation(){
  try{state.setup.info=await rpc('preparationStatus');}catch(e){state.setup.info={available:false,message:e.message};}
