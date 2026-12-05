@@ -331,3 +331,13 @@ work; this child owns only the four files named above. No physical keyboard,
 app/browser, firmware image, service/settings, tracker database, push or PR was
 accessed/changed. Product independence is approved; storage allocation,
 installation, physical support and acceptance remain unapproved/unproven.
+
+## Coordinator integration, 2026-12-05
+
+Registered all four prototype files explicitly in the source inventory; the C
+files are also in the maintained clang-format scope. The root gate now compiles
+and runs transaction traces at O0/O2 and with ASan/UBSan. The integrated quality,
+portable/native suites and universal source-only app/ZIP inspection passed.
+The rebase onto merged PR2 preserves the tested source tree. Independent exact
+commit review and hosted CI remain the next acceptance gates. No backend,
+transport routing, native UI capability or device support has been enabled.

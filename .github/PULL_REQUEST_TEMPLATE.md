@@ -10,6 +10,13 @@ List the commands run and their results. Identify skipped checks and remaining
 native, browser, or physical verification separately. Host tests and fixture
 saves do not prove keyboard support or durable onboard saves.
 
+## Visual evidence
+
+For visible UI changes, include screenshots of the relevant desktop/narrow and
+error states. Identify the captured commit, viewport and theme. For changes
+without visible UI impact, say not applicable. Screenshots are evidence of
+rendering, not hardware or native compatibility.
+
 ## Before review
 
 - [ ] Retained MIT attribution and dependency notices; no OEM/backup firmware, copied OEM patch bytes, unverified artwork, or private user data.
