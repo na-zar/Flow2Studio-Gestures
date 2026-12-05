@@ -44,7 +44,7 @@ npm run check
 
 These gates do not launch the app or validate physical gestures. Report excluded
 and stale tests as described in the distribution policy. Main requires the
-`frontend`, `portable`, and `macos` CI checks and resolved review conversations.
+`frontend`, `portable`, `macos`, and `quality` CI checks and resolved review conversations.
 
 ## Fast formatting and linting
 
@@ -77,7 +77,8 @@ remain enabled elsewhere.
 
 ## Review and reports
 
-Use an issue form for a reproducible bug or a focused enhancement. Give exact
+Use Beads for tasks, dependencies and reports; do not create a parallel GitHub
+Issues or Projects backlog. Reference the relevant Beads ID in each PR. Give exact
 model, connection, and versions when relevant; unknown firmware is acceptable.
 Never extract or flash firmware merely to complete a report.
 

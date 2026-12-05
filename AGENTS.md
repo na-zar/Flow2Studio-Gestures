@@ -16,7 +16,9 @@ to flash. A concrete firmware proposal needs a separate informed user decision.
 
 ## Work and evidence
 
-Use Beads for tasks, dependencies, ownership, and evidence. Start with `bd ready`
+Use Beads as the sole tracker for tasks, dependencies, ownership, and evidence.
+Do not mirror planning into GitHub Issues or Projects. GitHub is for source,
+pull requests, reviews, checks, and repository documentation. Start with `bd ready`
 and `docs/beads-map.json`. The embedded Dolt database is the tracker; JSONL is
 interchange, not a complete database backup. Do not overwrite a live worker's
 claim. Workers own bounded files and commit in separate worktrees. Review the

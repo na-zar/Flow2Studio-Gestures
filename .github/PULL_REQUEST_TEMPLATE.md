@@ -1,5 +1,7 @@
 ## Change
 
+Beads task: `flow-…`
+
 What problem does this solve, and what behavior changes?
 
 ## Verification
