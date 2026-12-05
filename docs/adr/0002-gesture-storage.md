@@ -1,10 +1,15 @@
 # ADR 0002: onboard gestures within MODEL84's 72 protected bytes
 
-Status: proposed product scope; storage capacity evaluated; hardware durability unverified.
+Status: historical capacity investigation. The Fn-sharing product recommendation
+below was **rejected by the user on 2026-12-05** and is superseded by
+[ADR 0003](0003-independent-mappings.md). Capacity calculations and recovery
+limitations remain evidence; sharing is not an authorized implementation path.
 
 Date: 2026-12-05. Work item: delegated flow-18h design spike. This document and its host tests are the complete change; no runtime implementation, hardware access, flashing, Beads mutation, push, or PR is included.
 
 ## Recommendation and the decision it needs
+
+This section records the earlier proposal, not the current product decision.
 
 Ship the first gesture release using the **existing two touch-action banks in each of the existing three profiles**, with the schema-4 storage format unchanged. Add no independent persistent action fields. Long press accesses the existing alternate-bank tap; double tap arms the existing alternate-bank swipe pair. Gesture recognition and arming run onboard; Studio is unnecessary after settings are saved.
 

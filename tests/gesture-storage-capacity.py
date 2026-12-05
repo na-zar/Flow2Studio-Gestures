@@ -1,6 +1,6 @@
 """Capacity bounds and an experimental radix codec; no device/image access.
 
-The radix encoding is an evaluated alternative, not the recommended v1 format.
+The radix encoding is an evaluated historical alternative, not the selected product format.
 This proves its logical payload bound and round trips, not in-place migration.
 """
 from pathlib import Path
@@ -91,4 +91,4 @@ for count in (1, 2, 3):
     else:
         raise AssertionError("out-of-range packed value accepted")
 
-print(f"Passed capacity bounds and {round_trips} radix round trips; recommended layout 72, full layout 126, experimental shared-triplet repack 72. No migration or hardware proof.")
+print(f"Passed capacity bounds and {round_trips} radix round trips; legacy layout 72, full layout 126, historical shared-triplet repack 72. No migration or hardware proof.")

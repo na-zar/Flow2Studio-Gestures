@@ -8,5 +8,7 @@
   "hardware": "flow-luc",
   "storage-design": "flow-18h",
   "impeccable": "flow-p1q",
-  "frontend": "flow-ieo"
+  "frontend": "flow-ieo",
+  "persistence-research": "flow-18v",
+  "independent-config": "flow-zt5"
 }

@@ -4,7 +4,7 @@ Independent source-only derivative of [BagaT2K/Flow2Studio](https://github.com/B
 
 **Development stage:** the portable gesture engine is implemented and host-tested. It is not integrated into keyboard firmware. No custom gesture firmware has been installed or accepted on hardware. A Linear-inspired React/shadcn-family editor is being developed as a separate offline preview; the legacy native application remains the current build.
 
-The intended gestures are tap, long press, and double tap to arm an alternate swipe. Persistent assignments must fit the 84-key model's 72 protected settings bytes. The proposed first-release mapping policy and its tradeoffs are documented in [ADR 0002](docs/adr/0002-gesture-storage.md); that product decision remains open.
+The intended gestures are tap, long press, and double tap to arm an alternate swipe. The user chose [fully independent mappings](docs/adr/0003-independent-mappings.md) for every profile, zone and physical Fn context, preserving all three profiles. The current 84-key reservation has 72 protected settings bytes. Expanded persistence is being investigated; independent onboard saves are not yet available. [ADR 0002](docs/adr/0002-gesture-storage.md) retains earlier capacity evidence and the rejected Fn-sharing proposal.
 
 ## Build and verify
 

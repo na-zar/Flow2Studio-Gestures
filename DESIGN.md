@@ -12,6 +12,10 @@ Research and architecture decisions live in docs/research and docs/adr.
   distinctly. A local preference or cache is never device confirmation.
 - Keep common controls simple. Reveal per-zone, Fn, and timing details when
   requested. Preserve context through selection, errors, and reconnects.
+- Tap, long press, ordinary up/down and armed alternate up/down assignments are
+  independent for every profile, zone and physical Fn context. Disclosure may
+  simplify the view; it must never couple assignments or discard hidden values.
+  Preview support and native onboard capability must have distinct state.
 - Support keyboard navigation, visible focus, labelled controls, sensible focus
   restoration, reduced motion, text contrast, and narrow window layouts.
 - Prefer reusable shadcn/ui primitives for new frontend work if the researched

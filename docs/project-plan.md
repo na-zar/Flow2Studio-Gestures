@@ -10,8 +10,9 @@ dependencies; docs/beads-map.json maps the work areas to tasks.
    decision. Exa discovery must be backed by an actual successful search.
 3. Implement the portable gesture recognizer with deterministic traces, bounded
    memory, timer rollover, context changes, and cancellation tests.
-4. Resolve the 84-key model's 72-byte storage limit before adding persistent
-   assignments. Preserve existing profiles and keymaps. Prove worst-case capacity,
+4. Resolve the 84-key model's storage ownership and 72-byte reservation before
+   adding fully independent persistent assignments. Preserve all profiles,
+   keymaps and macros. Prove worst-case capacity,
    transactions, migration interruption, readback, and old-client behavior.
 5. Implement a reviewed shadcn-based UI slice and integrate supported gestures
    through capability-gated native transport. Keep unsupported functionality
