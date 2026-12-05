@@ -22,3 +22,5 @@ research-cache/
 *.gate.lock*
 
 .coordination/
+
+.beads/dolt-backup*.json
