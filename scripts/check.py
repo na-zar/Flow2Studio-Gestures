@@ -26,7 +26,7 @@ def run(label, command, timeout=60):
         failed.append(label)
 
 
-for name in ["package", "source-snapshot", "distribution", "dmg-layout"]:
+for name in ["package", "source-snapshot", "distribution", "dmg-layout", "gesture-storage-capacity"]:
     run("Python " + name, [sys.executable, "tests/" + name + ".py"])
 run("source-only firmware UI", ["node", "tests/firmware-policy.cjs"])
 with tempfile.TemporaryDirectory(prefix="flow2 checks ") as temp:
@@ -51,6 +51,11 @@ with tempfile.TemporaryDirectory(prefix="flow2 checks ") as temp:
         run("gesture sanitizer compile", [compiler, "-std=c11", "-O1", "-g", "-fsanitize=address,undefined", "-fno-omit-frame-pointer", "tests/gesture-engine.c", "firmware/gesture-engine.c", "-o", output])
         if before == len(failed):
             run("gesture sanitizer trace", [output])
+        output = str(Path(temp) / "gesture-storage-model")
+        before = len(failed)
+        run("storage atomic-word model compile", [compiler, "-std=c11", "-O1", "-g", "-fsanitize=address,undefined", "tests/gesture-storage-model.c", "-o", output])
+        if before == len(failed):
+            run("storage model (atomic-word assumptions; no hardware durability claim)", [output])
     if not args.portable and platform.system() == "Darwin":
         for name, sources, frameworks in [
             ("source-only", ["mac/FlowFirmware.m"], ["Foundation"]),
