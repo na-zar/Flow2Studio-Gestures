@@ -314,7 +314,7 @@ Cortex-M3 (including its 80-byte live config, 108-byte stage, 14-byte coverage,
 | Cortex-M3 build | Session `.text` | Session `.ARM.exidx` | Config `.text` / `.ARM.exidx` | Largest session function stack frame |
 | --- | ---: | ---: | ---: | ---: |
 | O0 | 3038 | 144 | 2814 / 128 | 216 (dispatch/recover) |
-| O2 | 7246 | 80 | 3868 / 88 | 312 (gs_handle) |
+| O2 | 7246 | 80 | 3868 / 88 | 320 (gs_handle) |
 | Os | 2378 | 72 | 1506 / 80 | 216 (gs_handle) |
 
 These are separate unlinked objects, including config functions unused by the
