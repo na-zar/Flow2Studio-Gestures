@@ -1,0 +1,32 @@
+{
+  "name": "flow2-gestures-preview",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "26.13.0",
+    "npm": "11.20.0"
+  },
+  "packageManager": "npm@11.20.0",
+  "scripts": {
+    "build": "vite build && node scripts/check-bundle.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "tsc -p tsconfig.test.json && node --test .test-output/tests/*.test.js",
+    "check": "npm run typecheck && npm run build && npm test"
+  },
+  "dependencies": {
+    "@radix-ui/react-collapsible": "1.2.2",
+    "@radix-ui/react-switch": "1.4.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/jsdom": "30.0.0",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "jsdom": "31.0.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.1"
+  }
+}

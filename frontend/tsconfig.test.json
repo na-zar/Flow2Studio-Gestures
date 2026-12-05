@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "noEmit": false, "outDir": ".test-output", "rootDir": "." },
+  "include": ["src", "tests"],
+  "exclude": ["src/main.tsx"]
+}
