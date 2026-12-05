@@ -1,0 +1,914 @@
+{
+  "schema_version": 1,
+  "research_date": "2026-12-05",
+  "recorded_at": "2026-12-05 14:20:25 UTC",
+  "owner": "flow-vjq",
+  "scope": "UI maintenance, Linear principles, offline WKWebView frontend architecture, accessible settings, dependency/CI maintenance, and version-specific Beads guidance.",
+  "baseline": {
+    "commit": "c3165c1256c83ffed8716072d643a95043d1e47a",
+    "upstream_export_commit": "ee11eeb92d925462991270da06c0dc09e1cbf0d9",
+    "branch": "nazar/research-ui-maintenance",
+    "application_version": "1.1.0",
+    "application_build": 68,
+    "minimum_macos": "12.0",
+    "architectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "beads": {
+      "installed": "1.3.4 (Homebrew)",
+      "metadata_backend": "dolt",
+      "metadata_mode": "embedded",
+      "metadata_database": "flow",
+      "live_database_health_path_remote_backup_verified": false
+    }
+  },
+  "limitations": [
+    "No native Exa tool injection was visible; hosted MCP search/fetch was verified as described below.",
+    "HTTP 200 alone was not used as evidence of readable article content.",
+    "Only short source excerpts and package boundaries are retained, not raw HTML.",
+    "Registry latest versions are point-in-time metadata, not installed dependencies or a tested compatibility set.",
+    "No application or hardware operation, dependency installation, Beads write, backup/restore, build or acceptance test was performed.",
+    "Apple canonical documentation URLs in the report correspond to the fetched DocC JSON endpoints listed below.",
+    "No independent review or user approval is recorded."
+  ],
+  "exa": {
+    "transport": "Direct HTTPS JSON-RPC/SSE to hosted MCP; native tool injection absent",
+    "endpoint": "https://mcp.exa.ai/mcp",
+    "server_name": "exa-search-server",
+    "server_version": "3.7.0",
+    "coordinator_search": {
+      "tool": "web_search_exa",
+      "status": "success; supplied raw response inspected by research child",
+      "query": "Primary articles from Linear about the Linear Method, product design principles, keyboard-first interactions, software quality, and how Linear makes product and engineering decisions",
+      "objective": "Find official linear.app primary sources that explain concrete design and building practices applicable to an offline keyboard configurator. Prioritize primary philosophy and decision-making evidence; exclude third-party visual clones and unverified tech-stack claims.",
+      "result_urls": [
+        "https://linear.app/method/introduction",
+        "https://linear.app/now/quality-wednesdays",
+        "https://linear.app/now/how-we-run-projects-at-linear",
+        "https://linear.app/method",
+        "https://linear.app/now/how-we-redesigned-the-linear-ui"
+      ],
+      "exact_search_timestamp": "not present in supplied raw response; local file observed 2026-12-05"
+    },
+    "child_fetch": {
+      "tool": "web_fetch_exa",
+      "status": "success",
+      "fetched_at": "2026-12-05T14:12:40.383254+00:00",
+      "urls": [
+        "https://linear.app/method/introduction",
+        "https://linear.app/now/how-we-run-projects-at-linear",
+        "https://linear.app/now/quality-wednesdays",
+        "https://ui.shadcn.com/docs/helpers/ai-sdk"
+      ],
+      "max_characters_per_url": 4500,
+      "quotes": [
+        {
+          "url": "https://linear.app/method/introduction",
+          "quote": "Aim for clarity"
+        },
+        {
+          "url": "https://linear.app/method/introduction",
+          "quote": "Simple first, then powerful"
+        },
+        {
+          "url": "https://ui.shadcn.com/docs/helpers/ai-sdk",
+          "quote": "The helper decouples your chat UI from the model and the backend, so you can work on the frontend on its own. It runs offline, instantly, and the same way every time."
+        }
+      ],
+      "http_status_note": "Exa extracted text is not used to infer HTTP redirect/status; direct HTTPS records establish those."
+    }
+  },
+  "sources": [
+    {
+      "requested_url": "https://ui.shadcn.com/docs/helpers/ai-sdk",
+      "fetched_at": "2026-12-05T14:09:14.874555+00:00",
+      "http_status": 200,
+      "final_url": "https://ui.shadcn.com/docs/helpers/ai-sdk",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "quotes": [
+        "Create AI SDK messages and stream predefined conversations through useChat without a model, API route, network request, or API key."
+      ]
+    },
+    {
+      "requested_url": "https://ui.shadcn.com/docs",
+      "fetched_at": "2026-12-05T14:09:14.874466+00:00",
+      "http_status": 200,
+      "final_url": "https://ui.shadcn.com/docs",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "quotes": [
+        "shadcn/ui hands you the actual component code.",
+        "Open Code: The top layer of your component code is open for modification."
+      ]
+    },
+    {
+      "requested_url": "https://ui.shadcn.com/docs/installation/vite",
+      "fetched_at": "2026-12-05T14:09:14.873100+00:00",
+      "http_status": 200,
+      "final_url": "https://ui.shadcn.com/docs/installation/vite",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "quotes": [
+        "If you need a new Vite project, create one first and select the React + TypeScript template. Otherwise, skip this step."
+      ]
+    },
+    {
+      "requested_url": "https://ui.shadcn.com/docs/components/radix/switch",
+      "fetched_at": "2026-12-05T14:09:14.874809+00:00",
+      "http_status": 200,
+      "final_url": "https://ui.shadcn.com/docs/components/radix/switch",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "quotes": [
+        "Base UIReact AriaRadix UI",
+        "See the Radix Switch documentation."
+      ]
+    },
+    {
+      "requested_url": "https://www.w3.org/WAI/ARIA/apg/patterns/switch/",
+      "fetched_at": "2026-12-05T14:09:14.873678+00:00",
+      "http_status": 200,
+      "final_url": "https://www.w3.org/WAI/ARIA/apg/patterns/switch/",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "quotes": [
+        "Important: it is critical the label on a switch does not change when its state changes.",
+        "Space: When focus is on the switch, changes the state of the switch."
+      ]
+    },
+    {
+      "requested_url": "https://www.w3.org/WAI/ARIA/apg/patterns/slider/",
+      "fetched_at": "2026-12-05T14:09:14.873840+00:00",
+      "http_status": 200,
+      "final_url": "https://www.w3.org/WAI/ARIA/apg/patterns/slider/",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "quotes": [
+        "Right Arrow: Increase the value of the slider by one step."
+      ]
+    },
+    {
+      "requested_url": "https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html",
+      "fetched_at": "2026-12-05T14:09:15.162259+00:00",
+      "http_status": 200,
+      "final_url": "https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "quotes": [
+        "This requirement is separate from keyboard accessibility because people using a touchscreen device may not use a physical keyboard."
+      ]
+    },
+    {
+      "requested_url": "https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions",
+      "fetched_at": "2026-12-05T14:09:15.169127+00:00",
+      "http_status": 200,
+      "final_url": "https://docs.github.com/en/actions/reference/security/secure-use",
+      "redirects": [
+        {
+          "status": 301,
+          "from": "https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions",
+          "to": "https://docs.github.com/en/actions/reference/security/secure-use"
+        }
+      ],
+      "content_type": "text/html; charset=utf-8",
+      "quotes": [
+        "The best measure is to lock your workflow dependencies with a lockfile.",
+        "Pin actions to a full-length commit SHA"
+      ]
+    },
+    {
+      "requested_url": "https://raw.githubusercontent.com/steveyegge/beads/v1.3.4/README.md",
+      "fetched_at": "2026-12-05T14:09:15.294779+00:00",
+      "http_status": 200,
+      "final_url": "https://raw.githubusercontent.com/steveyegge/beads/v1.3.4/README.md",
+      "redirects": [],
+      "content_type": "text/plain; charset=utf-8",
+      "quotes": [
+        "**Embedded (default)**",
+        "single writer.",
+        "not the source of truth or a backup."
+      ]
+    },
+    {
+      "requested_url": "https://raw.githubusercontent.com/steveyegge/beads/v1.3.4/AGENTS.md",
+      "fetched_at": "2026-12-05T14:09:15.294600+00:00",
+      "http_status": 200,
+      "final_url": "https://raw.githubusercontent.com/steveyegge/beads/v1.3.4/AGENTS.md",
+      "redirects": [],
+      "content_type": "text/plain; charset=utf-8",
+      "quotes": [
+        "Do not treat `.beads/issues.jsonl` as the sync protocol"
+      ]
+    },
+    {
+      "requested_url": "https://raw.githubusercontent.com/steveyegge/beads/v1.3.4/docs/DOLT.md",
+      "fetched_at": "2026-12-05T14:09:15.307773+00:00",
+      "http_status": 404,
+      "final_url": "https://raw.githubusercontent.com/steveyegge/beads/v1.3.4/docs/DOLT.md",
+      "redirects": [],
+      "content_type": "text/plain; charset=utf-8",
+      "note": "Attempted documentation route was not found; not used as supporting documentation."
+    },
+    {
+      "requested_url": "https://developer.apple.com/tutorials/data/documentation/webkit/wkwebview.json",
+      "fetched_at": "2026-12-05T14:09:15.333894+00:00",
+      "http_status": 200,
+      "final_url": "https://developer.apple.com/tutorials/data/documentation/webkit/wkwebview.json",
+      "redirects": [],
+      "content_type": "application/json",
+      "api_availability": [
+        {
+          "introducedAt": "8.0",
+          "name": "iOS"
+        },
+        {
+          "introducedAt": "8.0",
+          "name": "iPadOS"
+        },
+        {
+          "introducedAt": "13.1",
+          "name": "Mac Catalyst"
+        },
+        {
+          "introducedAt": "10.10",
+          "name": "macOS"
+        },
+        {
+          "introducedAt": "1.0",
+          "name": "visionOS"
+        }
+      ],
+      "quotes": [
+        "An object that displays interactive web content, such as for an in-app browser.",
+        "Use it when web technologies satisfy your app"
+      ]
+    },
+    {
+      "requested_url": "https://developer.apple.com/tutorials/data/documentation/webkit/wkscriptmessage.json",
+      "fetched_at": "2026-12-05T14:09:15.335577+00:00",
+      "http_status": 200,
+      "final_url": "https://developer.apple.com/tutorials/data/documentation/webkit/wkscriptmessage.json",
+      "redirects": [],
+      "content_type": "application/json",
+      "api_availability": [
+        {
+          "introducedAt": "8.0",
+          "name": "iOS"
+        },
+        {
+          "introducedAt": "8.0",
+          "name": "iPadOS"
+        },
+        {
+          "introducedAt": "13.1",
+          "name": "Mac Catalyst"
+        },
+        {
+          "introducedAt": "10.10",
+          "name": "macOS"
+        },
+        {
+          "introducedAt": "1.0",
+          "name": "visionOS"
+        }
+      ]
+    },
+    {
+      "requested_url": "https://developer.apple.com/tutorials/data/documentation/webkit/wknavigationdelegate.json",
+      "fetched_at": "2026-12-05T14:09:15.421639+00:00",
+      "http_status": 200,
+      "final_url": "https://developer.apple.com/tutorials/data/documentation/webkit/wknavigationdelegate.json",
+      "redirects": [],
+      "content_type": "application/json",
+      "api_availability": [
+        {
+          "name": "iOS"
+        },
+        {
+          "name": "iPadOS"
+        },
+        {
+          "name": "Mac Catalyst"
+        },
+        {
+          "name": "macOS"
+        },
+        {
+          "name": "visionOS"
+        }
+      ],
+      "quotes": [
+        "Methods for accepting or rejecting navigation changes, and for tracking the progress of navigation requests."
+      ]
+    },
+    {
+      "requested_url": "https://developer.apple.com/design/human-interface-guidelines/accessibility",
+      "fetched_at": "2026-12-05T14:09:15.444433+00:00",
+      "http_status": 200,
+      "final_url": "https://developer.apple.com/design/human-interface-guidelines/accessibility",
+      "redirects": [],
+      "content_type": "text/html",
+      "quotes": [
+        "This page requires JavaScript."
+      ]
+    },
+    {
+      "requested_url": "https://raw.githubusercontent.com/steveyegge/beads/v1.3.4/AGENT_INSTRUCTIONS.md",
+      "fetched_at": "2026-12-05T14:09:58.798126+00:00",
+      "http_status": 200,
+      "final_url": "https://raw.githubusercontent.com/steveyegge/beads/v1.3.4/AGENT_INSTRUCTIONS.md",
+      "redirects": [],
+      "content_type": "text/plain; charset=utf-8",
+      "quotes": [
+        "Do not run manual",
+        "No export/import round-trip needed for normal sync."
+      ]
+    },
+    {
+      "requested_url": "https://raw.githubusercontent.com/steveyegge/beads/v1.3.4/docs/architecture/dolt.md",
+      "fetched_at": "2026-12-05T14:09:58.797374+00:00",
+      "http_status": 200,
+      "final_url": "https://raw.githubusercontent.com/steveyegge/beads/v1.3.4/docs/architecture/dolt.md",
+      "redirects": [],
+      "content_type": "text/plain; charset=utf-8",
+      "quotes": [
+        "single writer, file-locked",
+        "The backup directory is a full Dolt backup, not an `issues.jsonl` export"
+      ]
+    },
+    {
+      "requested_url": "https://raw.githubusercontent.com/steveyegge/beads/v1.3.4/docs/core-concepts/sync-concepts.md",
+      "fetched_at": "2026-12-05T14:09:58.798279+00:00",
+      "http_status": 200,
+      "final_url": "https://raw.githubusercontent.com/steveyegge/beads/v1.3.4/docs/core-concepts/sync-concepts.md",
+      "redirects": [],
+      "content_type": "text/plain; charset=utf-8",
+      "quotes": [
+        "JSONL import is upsert-only; it cannot infer that records absent",
+        "`.beads/issues.jsonl` is an export."
+      ]
+    },
+    {
+      "requested_url": "https://raw.githubusercontent.com/steveyegge/beads/v1.3.4/docs/operations/backup.md",
+      "fetched_at": "2026-12-05T14:09:58.798023+00:00",
+      "http_status": 404,
+      "final_url": "https://raw.githubusercontent.com/steveyegge/beads/v1.3.4/docs/operations/backup.md",
+      "redirects": [],
+      "content_type": "text/plain; charset=utf-8",
+      "note": "Attempted documentation route was not found; not used as supporting documentation."
+    },
+    {
+      "requested_url": "https://tailwindcss.com/docs/compatibility",
+      "fetched_at": "2026-12-05T14:12:41.020761+00:00",
+      "http_status": 200,
+      "final_url": "https://tailwindcss.com/docs/compatibility",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "quotes": [
+        "Safari 16.4 (released March 2023)"
+      ]
+    },
+    {
+      "requested_url": "https://tailwindcss.com/docs/upgrade-guide",
+      "fetched_at": "2026-12-05T14:12:41.024864+00:00",
+      "http_status": 200,
+      "final_url": "https://tailwindcss.com/docs/upgrade-guide",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "quotes": [
+        "Tailwind CSS v4.0 will not work in older browsers.",
+        "If you need to support older browsers, we recommend sticking with v3.4 for now."
+      ]
+    },
+    {
+      "requested_url": "https://registry.npmjs.org/shadcn/latest",
+      "fetched_at": "2026-12-05T14:09:59.061981+00:00",
+      "http_status": 200,
+      "final_url": "https://registry.npmjs.org/shadcn/latest",
+      "redirects": [],
+      "content_type": "application/json",
+      "package_metadata": {
+        "name": "shadcn",
+        "version": "4.24.1",
+        "engines": {
+          "node": ">=20.18.1"
+        },
+        "peer_dependencies": null,
+        "deprecated": null
+      }
+    },
+    {
+      "requested_url": "https://registry.npmjs.org/@shadcn/helpers/latest",
+      "fetched_at": "2026-12-05T14:09:59.110968+00:00",
+      "http_status": 200,
+      "final_url": "https://registry.npmjs.org/@shadcn/helpers/latest",
+      "redirects": [],
+      "content_type": "application/json",
+      "package_metadata": {
+        "name": "@shadcn/helpers",
+        "version": "0.3.0",
+        "engines": null,
+        "peer_dependencies": {
+          "ai": ">=7.0.0 <8",
+          "@tanstack/ai": ">=0.40.0 <0.41.0",
+          "@tanstack/ai-client": ">=0.20.0 <0.21.0"
+        },
+        "deprecated": null
+      }
+    },
+    {
+      "requested_url": "https://registry.npmjs.org/@ai-sdk/react/latest",
+      "fetched_at": "2026-12-05T14:09:59.123613+00:00",
+      "http_status": 200,
+      "final_url": "https://registry.npmjs.org/@ai-sdk/react/latest",
+      "redirects": [],
+      "content_type": "application/json",
+      "package_metadata": {
+        "name": "@ai-sdk/react",
+        "version": "4.0.196",
+        "engines": {
+          "node": ">=22"
+        },
+        "peer_dependencies": {
+          "react": "^18 || ~19.0.1 || ~19.1.2 || ^19.2.1"
+        },
+        "deprecated": null
+      }
+    },
+    {
+      "requested_url": "https://registry.npmjs.org/ai/latest",
+      "fetched_at": "2026-12-05T14:09:59.153614+00:00",
+      "http_status": 200,
+      "final_url": "https://registry.npmjs.org/ai/latest",
+      "redirects": [],
+      "content_type": "application/json",
+      "package_metadata": {
+        "name": "ai",
+        "version": "7.1.1",
+        "engines": {
+          "node": ">=22"
+        },
+        "peer_dependencies": {
+          "zod": "^3.25.76 || ^4.1.8"
+        },
+        "deprecated": null
+      }
+    },
+    {
+      "requested_url": "https://registry.npmjs.org/vite/latest",
+      "fetched_at": "2026-12-05T14:09:59.153795+00:00",
+      "http_status": 200,
+      "final_url": "https://registry.npmjs.org/vite/latest",
+      "redirects": [],
+      "content_type": "application/json",
+      "package_metadata": {
+        "name": "vite",
+        "version": "8.4.1",
+        "engines": {
+          "node": "^20.19.0 || >=22.12.0"
+        },
+        "peer_dependencies": {
+          "tsx": "^4.8.1",
+          "jiti": ">=1.21.0",
+          "less": "^4.0.0",
+          "sass": "^1.70.0",
+          "yaml": "^2.4.2",
+          "stylus": ">=0.54.8",
+          "terser": "^5.16.0",
+          "esbuild": "^0.27.0 || ^0.28.0",
+          "sugarss": "^5.0.0",
+          "@types/node": "^20.19.0 || >=22.12.0",
+          "sass-embedded": "^1.70.0",
+          "@vitejs/devtools": "^0.7.1 || ^0.8.0"
+        },
+        "deprecated": null
+      }
+    },
+    {
+      "requested_url": "https://registry.npmjs.org/tailwindcss/latest",
+      "fetched_at": "2026-12-05T14:09:59.171659+00:00",
+      "http_status": 200,
+      "final_url": "https://registry.npmjs.org/tailwindcss/latest",
+      "redirects": [],
+      "content_type": "application/json",
+      "package_metadata": {
+        "name": "tailwindcss",
+        "version": "4.3.5",
+        "engines": null,
+        "peer_dependencies": null,
+        "deprecated": null
+      }
+    },
+    {
+      "requested_url": "https://registry.npmjs.org/jsdom/latest",
+      "fetched_at": "2026-12-05T14:09:59.365256+00:00",
+      "http_status": 200,
+      "final_url": "https://registry.npmjs.org/jsdom/latest",
+      "redirects": [],
+      "content_type": "application/json",
+      "package_metadata": {
+        "name": "jsdom",
+        "version": "31.0.1",
+        "engines": {
+          "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+        },
+        "peer_dependencies": {
+          "@napi-rs/canvas": "^1.0.13"
+        },
+        "deprecated": null
+      }
+    },
+    {
+      "requested_url": "https://developer.apple.com/tutorials/data/documentation/webkit/wkwebview/loadfileurl(_:allowingreadaccessto:).json",
+      "fetched_at": "2026-12-05T14:11:05.167987+00:00",
+      "http_status": 200,
+      "final_url": "https://developer.apple.com/tutorials/data/documentation/webkit/wkwebview/loadfileurl(_:allowingreadaccessto:).json",
+      "redirects": [],
+      "content_type": "application/json",
+      "api_availability": [
+        {
+          "introducedAt": "9.0",
+          "name": "iOS"
+        },
+        {
+          "introducedAt": "9.0",
+          "name": "iPadOS"
+        },
+        {
+          "introducedAt": "13.1",
+          "name": "Mac Catalyst"
+        },
+        {
+          "introducedAt": "10.11",
+          "name": "macOS"
+        },
+        {
+          "introducedAt": "1.0",
+          "name": "visionOS"
+        }
+      ],
+      "quotes": [
+        "Loads the web content from the specified file and navigates to it.",
+        "To read additional files related to the content file, specify a directory."
+      ]
+    },
+    {
+      "requested_url": "https://developer.apple.com/tutorials/data/documentation/webkit/wkscriptmessage/frameinfo.json",
+      "fetched_at": "2026-12-05T14:09:59.433010+00:00",
+      "http_status": 200,
+      "final_url": "https://developer.apple.com/tutorials/data/documentation/webkit/wkscriptmessage/frameinfo.json",
+      "redirects": [],
+      "content_type": "application/json",
+      "api_availability": [
+        {
+          "introducedAt": "8.0",
+          "name": "iOS"
+        },
+        {
+          "introducedAt": "8.0",
+          "name": "iPadOS"
+        },
+        {
+          "introducedAt": "13.1",
+          "name": "Mac Catalyst"
+        },
+        {
+          "introducedAt": "10.10",
+          "name": "macOS"
+        },
+        {
+          "introducedAt": "1.0",
+          "name": "visionOS"
+        }
+      ],
+      "quotes": [
+        "The frame that sent the message."
+      ]
+    },
+    {
+      "requested_url": "https://developer.apple.com/tutorials/data/design/human-interface-guidelines/accessibility.json",
+      "fetched_at": "2026-12-05T14:09:59.449149+00:00",
+      "http_status": 200,
+      "final_url": "https://developer.apple.com/tutorials/data/design/human-interface-guidelines/accessibility.json",
+      "redirects": [],
+      "content_type": "application/json",
+      "quotes": [
+        "Accessible user interfaces empower everyone to have a great experience with your app or game."
+      ]
+    },
+    {
+      "requested_url": "https://linear.app/method",
+      "fetched_at": "2026-12-05T14:11:04.528329+00:00",
+      "http_status": 200,
+      "final_url": "https://linear.app/method",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "requested_url": "https://linear.app/method/build-for-the-creators",
+      "fetched_at": "2026-12-05T14:11:04.529981+00:00",
+      "http_status": 404,
+      "final_url": "https://linear.app/method/build-for-the-creators",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "note": "Attempted documentation route was not found; not used as supporting documentation."
+    },
+    {
+      "requested_url": "https://linear.app/method/design-for-the-details",
+      "fetched_at": "2026-12-05T14:11:04.527562+00:00",
+      "http_status": 404,
+      "final_url": "https://linear.app/method/design-for-the-details",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "note": "Attempted documentation route was not found; not used as supporting documentation."
+    },
+    {
+      "requested_url": "https://linear.app/method/decide-and-move-on",
+      "fetched_at": "2026-12-05T14:11:04.528211+00:00",
+      "http_status": 404,
+      "final_url": "https://linear.app/method/decide-and-move-on",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "note": "Attempted documentation route was not found; not used as supporting documentation."
+    },
+    {
+      "requested_url": "https://linear.app/method/scope-projects",
+      "fetched_at": "2026-12-05T14:11:04.530137+00:00",
+      "http_status": 200,
+      "final_url": "https://linear.app/method/scope-projects",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "quotes": [
+        "If there is no way to scope down the project, then break it down into stages."
+      ]
+    },
+    {
+      "requested_url": "https://linear.app/now/how-we-redesigned-the-linear-ui",
+      "fetched_at": "2026-12-05T14:11:04.530061+00:00",
+      "http_status": 200,
+      "final_url": "https://linear.app/now/how-we-redesigned-the-linear-ui",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "quotes": [
+        "A redesign should not completely disassemble the product to its atomic parts.",
+        "We used a feature flag to allow for internal testing at this stage."
+      ]
+    },
+    {
+      "requested_url": "https://linear.app/docs/keyboard-shortcuts",
+      "fetched_at": "2026-12-05T14:11:05.023295+00:00",
+      "http_status": 404,
+      "final_url": "https://linear.app/docs/keyboard-shortcuts",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "note": "Attempted documentation route was not found; not used as supporting documentation."
+    },
+    {
+      "requested_url": "https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles",
+      "fetched_at": "2026-12-05T14:11:05.128692+00:00",
+      "http_status": 200,
+      "final_url": "https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "quotes": [
+        "A workflow dependency lockfile pins a commit SHA to every action your workflows depend on, including transitive dependencies.",
+        "It's generated by gh actions-lock, a GitHub CLI extension, and should never be edited by hand."
+      ]
+    },
+    {
+      "requested_url": "https://www.radix-ui.com/primitives/docs/overview/introduction",
+      "fetched_at": "2026-12-05T14:11:05.168191+00:00",
+      "http_status": 200,
+      "final_url": "https://www.radix-ui.com/primitives/docs/overview/introduction",
+      "redirects": [],
+      "content_type": "text/html",
+      "quotes": [
+        "You can use these components either as the base layer of your design system, or adopt them incrementally.",
+        "We handle many of the difficult implementation details related to accessibility, including aria and role attributes, focus management, and keyboard navigation."
+      ]
+    },
+    {
+      "requested_url": "https://registry.npmjs.org/react/latest",
+      "fetched_at": "2026-12-05T14:11:05.212350+00:00",
+      "http_status": 200,
+      "final_url": "https://registry.npmjs.org/react/latest",
+      "redirects": [],
+      "content_type": "application/json",
+      "package_metadata": {
+        "name": "react",
+        "version": "19.3.1",
+        "engines": {
+          "node": ">=0.10.0"
+        },
+        "peer_dependencies": null,
+        "deprecated": null
+      }
+    },
+    {
+      "requested_url": "https://registry.npmjs.org/react-dom/latest",
+      "fetched_at": "2026-12-05T14:11:05.217499+00:00",
+      "http_status": 200,
+      "final_url": "https://registry.npmjs.org/react-dom/latest",
+      "redirects": [],
+      "content_type": "application/json",
+      "package_metadata": {
+        "name": "react-dom",
+        "version": "19.3.1",
+        "engines": null,
+        "peer_dependencies": {
+          "react": "^19.3.1"
+        },
+        "deprecated": null
+      }
+    },
+    {
+      "requested_url": "https://registry.npmjs.org/radix-ui/latest",
+      "fetched_at": "2026-12-05T14:11:05.365386+00:00",
+      "http_status": 200,
+      "final_url": "https://registry.npmjs.org/radix-ui/latest",
+      "redirects": [],
+      "content_type": "application/json",
+      "package_metadata": {
+        "name": "radix-ui",
+        "version": "1.8.2",
+        "engines": null,
+        "peer_dependencies": {
+          "react": "^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc",
+          "react-dom": "^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc",
+          "@types/react": "*",
+          "@types/react-dom": "*"
+        },
+        "deprecated": null
+      }
+    },
+    {
+      "requested_url": "https://registry.npmjs.org/typescript/latest",
+      "fetched_at": "2026-12-05T14:11:05.468378+00:00",
+      "http_status": 200,
+      "final_url": "https://registry.npmjs.org/typescript/latest",
+      "redirects": [],
+      "content_type": "application/json",
+      "package_metadata": {
+        "name": "typescript",
+        "version": "7.0.2",
+        "engines": {
+          "node": ">=16.20.0"
+        },
+        "peer_dependencies": null,
+        "deprecated": null
+      }
+    },
+    {
+      "requested_url": "https://linear.app/method/introduction",
+      "fetched_at": "2026-12-05T14:12:40.512868+00:00",
+      "http_status": 200,
+      "final_url": "https://linear.app/method/introduction",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "quotes": [
+        "Simple first, then powerful",
+        "Decide and move on"
+      ]
+    },
+    {
+      "requested_url": "https://linear.app/method/manage-design-projects",
+      "fetched_at": "2026-12-05T14:12:40.512412+00:00",
+      "http_status": 200,
+      "final_url": "https://linear.app/method/manage-design-projects",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "quotes": [
+        "The first design task for any project is to understand and verify the problem."
+      ]
+    },
+    {
+      "requested_url": "https://linear.app/method/building-with-momentum",
+      "fetched_at": "2026-12-05T14:12:40.513272+00:00",
+      "http_status": 200,
+      "final_url": "https://linear.app/method/building-with-momentum",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "requested_url": "https://linear.app/method/product-direction",
+      "fetched_at": "2026-12-05T14:12:40.512590+00:00",
+      "http_status": 200,
+      "final_url": "https://linear.app/method/product-direction",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "requested_url": "https://linear.app/now/quality-wednesdays",
+      "fetched_at": "2026-12-05T14:12:40.513204+00:00",
+      "http_status": 200,
+      "final_url": "https://linear.app/now/quality-wednesdays",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "quotes": [
+        "It’s hard to perceive subtle problems with a UI you yourself have built.",
+        "keyboard navigations or accessibility features."
+      ]
+    },
+    {
+      "requested_url": "https://linear.app/now/how-we-run-projects-at-linear",
+      "fetched_at": "2026-12-05T14:12:40.511805+00:00",
+      "http_status": 200,
+      "final_url": "https://linear.app/now/how-we-run-projects-at-linear",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "quotes": [
+        "We aim to write concise specs (1-2 pages) outlining our key product and technical decisions."
+      ]
+    },
+    {
+      "requested_url": "https://linear.app/quality",
+      "fetched_at": "2026-12-05T14:12:40.954331+00:00",
+      "http_status": 200,
+      "final_url": "https://linear.app/quality",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "requested_url": "https://linear.app/docs/shortcuts",
+      "fetched_at": "2026-12-05T14:12:41.007614+00:00",
+      "http_status": 404,
+      "final_url": "https://linear.app/docs/shortcuts",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "note": "Attempted documentation route was not found; not used as supporting documentation."
+    },
+    {
+      "requested_url": "https://linear.app/docs/command-menu",
+      "fetched_at": "2026-12-05T14:12:41.014837+00:00",
+      "http_status": 404,
+      "final_url": "https://linear.app/docs/command-menu",
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "note": "Attempted documentation route was not found; not used as supporting documentation."
+    },
+    {
+      "requested_url": "https://webkit.org/blog/13966/webkit-features-in-safari-16-4/",
+      "fetched_at": "2026-12-05T14:12:41.051350+00:00",
+      "http_status": 200,
+      "final_url": "https://webkit.org/blog/13966/webkit-features-in-safari-16-4/",
+      "redirects": [],
+      "content_type": "text/html; charset=UTF-8",
+      "quotes": [
+        "You can experience Safari 16.4 on macOS Ventura, macOS Monterey, macOS Big Sur, iPadOS 16, and iOS 16."
+      ]
+    },
+    {
+      "requested_url": "https://vite.dev/config/build-options",
+      "fetched_at": "2026-12-05T14:13:57.805399+00:00",
+      "http_status": 200,
+      "final_url": "https://vite.dev/config/build-options",
+      "redirects": [],
+      "content_type": "text/html; charset=UTF-8",
+      "quotes": [
+        "Default: 'baseline-widely-available'",
+        "build.cssTarget"
+      ]
+    },
+    {
+      "requested_url": "https://vite.dev/guide/build",
+      "fetched_at": "2026-12-05T14:13:57.806135+00:00",
+      "http_status": 200,
+      "final_url": "https://vite.dev/guide/build",
+      "redirects": [],
+      "content_type": "text/html; charset=UTF-8",
+      "quotes": [
+        "This will make all generated URLs to be relative to each file.",
+        "If your library imports any CSS, it will be bundled as a single CSS file besides the built JS files"
+      ]
+    },
+    {
+      "requested_url": "https://linear.app/docs/keyboard-shortcuts.md",
+      "fetched_at": "2026-12-05T14:13:57.805882+00:00",
+      "http_status": 404,
+      "final_url": "https://linear.app/docs/keyboard-shortcuts.md",
+      "redirects": [],
+      "content_type": "text/plain;charset=UTF-8",
+      "note": "Attempted documentation route was not found; not used as supporting documentation."
+    },
+    {
+      "requested_url": "https://linear.app/docs/command-menu.md",
+      "fetched_at": "2026-12-05T14:13:57.806038+00:00",
+      "http_status": 404,
+      "final_url": "https://linear.app/docs/command-menu.md",
+      "redirects": [],
+      "content_type": "text/plain;charset=UTF-8",
+      "note": "Attempted documentation route was not found; not used as supporting documentation."
+    },
+    {
+      "requested_url": "https://linear.app/docs/linear-now.md",
+      "fetched_at": "2026-12-05T14:13:57.805972+00:00",
+      "http_status": 404,
+      "final_url": "https://linear.app/docs/linear-now.md",
+      "redirects": [],
+      "content_type": "text/plain;charset=UTF-8",
+      "note": "Attempted documentation route was not found; not used as supporting documentation."
+    }
+  ]
+}
