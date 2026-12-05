@@ -6,11 +6,9 @@ export class Editor {
   private listeners = new Set<() => void>();
   private drafts = new Map<string, EditorState>();
   private adapter: PreviewAdapter;
-  private unsubscribeDisconnect: () => void;
   constructor(transport: FixtureTransport, timeoutMs?: number) {
-    this.adapter = new PreviewAdapter(transport, timeoutMs);
+    this.adapter = new PreviewAdapter(transport, timeoutMs, () => this.disconnect());
     this.syncScope();
-    this.unsubscribeDisconnect = transport.onDisconnect(() => this.disconnect());
   }
   getSnapshot = () => this.state;
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
@@ -62,5 +60,5 @@ export class Editor {
     }
     this.emit();
   }
-  dispose() { this.adapter.dispose(); this.unsubscribeDisconnect(); this.listeners.clear(); }
+  dispose() { this.adapter.dispose(); this.listeners.clear(); }
 }

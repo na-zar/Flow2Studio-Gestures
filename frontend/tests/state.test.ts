@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-import { PreviewAdapter, ObsoleteRequest, type FixtureTransport, type Request } from '../src/adapter.js';
+import { PreviewAdapter, ObsoleteRequest, type FixtureDisconnect, type FixtureTransport, type Request } from '../src/adapter.js';
 import { Editor } from '../src/editor.js';
 import { PreviewFixture } from '../src/fixture.js';
 import { ACTIONS, canSave, DEVICES, dirty, initialConfig, phaseText, profileOf, initialDocument, validDocument, validConfig } from '../src/model.js';
@@ -25,10 +25,10 @@ class ControlledTransport implements FixtureTransport {
   readonly kind = 'fixture' as const;
   requests: Request[] = [];
   listeners = new Set<(message: unknown) => void>();
-  disconnected = new Set<() => void>();
+  disconnected = new Set<(event: FixtureDisconnect) => void>();
   send = (request: Request) => { this.requests.push(request); };
   subscribe = (listener: (message: unknown) => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
-  onDisconnect = (listener: () => void) => { this.disconnected.add(listener); return () => { this.disconnected.delete(listener); }; };
+  onDisconnect = (listener: (event: FixtureDisconnect) => void) => { this.disconnected.add(listener); return () => { this.disconnected.delete(listener); }; };
   reply(id: number, result: unknown = this.requests.find(r => r.id === id)?.args ?? initialConfig()) { for (const listener of this.listeners) listener({ id, result }); }
   fail(id: number, error: string) { for (const listener of this.listeners) listener({ id, error }); }
 }
@@ -156,6 +156,63 @@ test('deterministic injected disconnect fixture triggers lifecycle without nativ
   const editor = new Editor(fixture); t.after(() => { editor.dispose(); fixture.dispose(); });
   editor.edit(c => { profileOf(c).actions[0][0] = 3; }); await editor.save();
   assert.equal(editor.getSnapshot().phase, 'disconnected'); assert.equal(dirty(editor.getSnapshot()), true);
+});
+for (const transition of ['switch', 'switch-away-and-back', 'reconnect'] as const) {
+  test(`delayed disconnect is scoped to its originating request: ${transition}`, async t => {
+    const fixture = new PreviewFixture(5); fixture.scenario = 'disconnect';
+    const editor = new Editor(fixture); t.after(() => { editor.dispose(); fixture.dispose(); });
+    editor.edit(c => { profileOf(c).actions[0][0] = 3; });
+    const pending = editor.save();
+    if (transition === 'reconnect') { editor.disconnect(); editor.reconnect(); }
+    else {
+      editor.select(DEVICES[1]);
+      if (transition === 'switch-away-and-back') editor.select(DEVICES[0]);
+    }
+    await pending;
+    await new Promise(resolve => setTimeout(resolve, 15));
+    assert.equal(editor.getSnapshot().connected, true);
+    assert.notEqual(editor.getSnapshot().phase, 'disconnected');
+    assert.equal(editor.getSnapshot().device?.id, transition === 'switch' ? DEVICES[1].id : DEVICES[0].id);
+  });
+}
+test('sparse request/reply banks are rejected before confirmation in both schemas', async t => {
+  const transport = new ControlledTransport(); const adapter = new PreviewAdapter(transport);
+  t.after(() => adapter.dispose()); adapter.setScope(scope, capability);
+  for (const missingBank of [false, true]) {
+    const legacy = initialConfig(); const document = initialDocument();
+    if (missingBank) {
+      legacy.actions = new Array(2) as [number[], number[]];
+      document.profiles[3].actions = new Array(2) as [number[], number[]];
+    } else {
+      legacy.actions[1] = new Array(9);
+      document.profiles[3].actions[1] = new Array(18);
+    }
+    assert.equal(validConfig(legacy), false); assert.equal(validDocument(document), false);
+    await assert.rejects(adapter.request('setTouch', legacy), /Invalid touch/);
+    await assert.rejects(adapter.request('previewSaveGestures', document), /Invalid independent/);
+    const before = transport.requests.length;
+    const first = adapter.request('setTouch', initialConfig());
+    const firstRejected = assert.rejects(first, /Invalid fixture response/);
+    transport.reply(transport.requests[before].id, legacy); await firstRejected;
+    const second = adapter.request('previewSaveGestures', initialDocument());
+    const secondRejected = assert.rejects(second, /Invalid fixture response/);
+    transport.reply(transport.requests[before + 1].id, document); await secondRejected;
+  }
+  assert.equal(transport.requests.length, 4); // Only valid requests reached send.
+});
+test('normalization exceptions reject the request and permit a later valid request', async t => {
+  const transport = new ControlledTransport(); const adapter = new PreviewAdapter(transport);
+  t.after(() => adapter.dispose()); adapter.setScope(scope, capability);
+  const malformed = initialConfig(); const actions = malformed.actions; let reads = 0;
+  Object.defineProperty(malformed, 'actions', { get() {
+    if (++reads > 1) throw new Error('Normalization failed');
+    return actions;
+  } });
+  const pending = adapter.request('setTouch', initialConfig());
+  const rejected = assert.rejects(pending, /Normalization failed/);
+  assert.doesNotThrow(() => transport.reply(1, malformed)); await rejected;
+  const retry = adapter.request('setTouch', initialConfig());
+  transport.reply(2, initialConfig()); assert.equal((await retry).outcome, 'confirmed');
 });
 test('all 72 independent gesture slots across three profiles and two Fn contexts survive fixture Save', async t => {
   const { transport, editor } = edited(t);

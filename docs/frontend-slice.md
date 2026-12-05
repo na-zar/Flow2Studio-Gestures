@@ -122,3 +122,20 @@ Coordinator verification: clean installed dependency graph, typecheck, offline b
 static invariants and **28 frontend tests passed** after the complete action
 catalogue integration. The root gate additionally runs the independent C core
 checks at O0/O2 and under ASan/UBSan; no native/browser rendering is implied.
+
+## Independent review and corrections
+
+An independent review of integrated commit
+`70c558f99e7726c11e5bdd79f954ce73ffc6498a` found two P2 issues: an old
+fixture-save disconnect could disconnect a newly selected fixture, and sparse
+banks could pass validation and leave reply normalization unsettled. The
+coordinator corrected both: disconnect events are matched to the originating
+pending request/device/session, all required action indices must be owned and
+dense, and normalization exceptions reject the pending request.
+
+The updated **33 frontend tests pass**, including switching away/back or
+reconnecting before a delayed disconnect, sparse requests/replies for both
+schemas, and recovery after a normalization exception. The correction commit
+has not received an independent re-check. The C core had no findings in that
+review. This remains a draft development stage; native/browser/visual and
+physical acceptance gaps above are unchanged.

@@ -9,11 +9,12 @@ type Contracts = {
 type Action = keyof Contracts;
 export type Request = { [A in Action]: { id: number; action: A; args: Contracts[A]['args']; device: string } }[Action];
 export type Reply<T = TouchConfig | PreviewDocument> = { config: T; outcome: 'queued' | 'confirmed' };
+export type FixtureDisconnect = { id: number; device: string };
 export interface FixtureTransport {
   readonly kind: 'fixture';
   send(request: Request): void;
   subscribe(listener: (message: unknown) => void): () => void;
-  onDisconnect(listener: () => void): () => void;
+  onDisconnect(listener: (event: FixtureDisconnect) => void): () => void;
 }
 type Pending = { scope: Scope; action: Action; timer: ReturnType<typeof setTimeout>; resolve: (reply: Reply) => void; reject: (error: Error) => void };
 export class ObsoleteRequest extends Error {}
@@ -23,10 +24,16 @@ export class PreviewAdapter {
   private capability: Capability = { touch: false, freshness: 'unknown' };
   private pending = new Map<number, Pending>();
   private unsubscribe: () => void;
+  private unsubscribeDisconnect: () => void;
   private disposed = false;
-  constructor(private transport: FixtureTransport, private timeoutMs = 1800) {
+  constructor(private transport: FixtureTransport, private timeoutMs = 1800, onDisconnect: () => void = () => {}) {
     if (transport.kind !== 'fixture') throw new Error('This entry accepts only an explicit fixture transport.');
     this.unsubscribe = transport.subscribe(message => this.receive(message));
+    this.unsubscribeDisconnect = transport.onDisconnect(event => {
+      const pending = this.pending.get(event.id);
+      if (!pending || event.device !== pending.scope.device || !sameScope(pending.scope, this.scope)) return;
+      this.cancel(); this.scope = null; onDisconnect();
+    });
   }
   setScope(scope: Scope | null, capability: Capability = { touch: false, freshness: 'unknown' }) {
     if (!sameScope(scope, this.scope) || !capability.touch || capability.freshness !== 'fresh') this.cancel();
@@ -71,13 +78,19 @@ export class PreviewAdapter {
     if (typeof m.id !== 'number' || !Number.isInteger(m.id) || m.id === 0) return;
     const p = this.finish(m.id);
     if (!p) return;
-    if (!sameScope(p.scope, this.scope)) { p.reject(new ObsoleteRequest('Obsolete fixture response.')); return; }
-    if (m.error != null && typeof m.error !== 'string') { p.reject(new Error('Invalid fixture error.')); return; }
-    if (typeof m.error === 'string' && m.error) { p.reject(new Error(m.error)); return; }
-    if (p.action === 'previewSaveGestures' ? !validDocument(m.result) : !validConfig(m.result)) { p.reject(new Error('Invalid fixture response.')); return; }
-    const queued = (m.result as { queued?: unknown }).queued;
-    if (queued !== undefined && typeof queued !== 'boolean') { p.reject(new Error('Invalid fixture queue state.')); return; }
-    p.resolve({ config: p.action === 'previewSaveGestures' ? cloneDocument(m.result as PreviewDocument) : cloneConfig(m.result as TouchConfig), outcome: queued ? 'queued' : 'confirmed' });
+    try {
+      if (!sameScope(p.scope, this.scope)) { p.reject(new ObsoleteRequest('Obsolete fixture response.')); return; }
+      if (m.error != null && typeof m.error !== 'string') { p.reject(new Error('Invalid fixture error.')); return; }
+      if (typeof m.error === 'string' && m.error) { p.reject(new Error(m.error)); return; }
+      if (p.action === 'previewSaveGestures' ? !validDocument(m.result) : !validConfig(m.result)) { p.reject(new Error('Invalid fixture response.')); return; }
+      const queued = (m.result as { queued?: unknown }).queued;
+      if (queued !== undefined && typeof queued !== 'boolean') { p.reject(new Error('Invalid fixture queue state.')); return; }
+      p.resolve({ config: p.action === 'previewSaveGestures' ? cloneDocument(m.result as PreviewDocument) : cloneConfig(m.result as TouchConfig), outcome: queued ? 'queued' : 'confirmed' });
+    } catch (error) {
+      // Normalization can fail even after a structurally valid first read.
+      // The timer is already cleared, so this path must settle the request.
+      p.reject(error instanceof Error ? error : new Error('Invalid fixture response.'));
+    }
   }
   cancel() {
     for (const p of this.pending.values()) { clearTimeout(p.timer); p.reject(new ObsoleteRequest('Fixture session or draft changed.')); }
@@ -87,6 +100,7 @@ export class PreviewAdapter {
     this.disposed = true;
     this.cancel();
     this.unsubscribe();
+    this.unsubscribeDisconnect();
     this.scope = null;
   }
 }

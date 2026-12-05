@@ -47,16 +47,25 @@ export type Preset = keyof typeof PRESETS;
 export const initialConfig = (): TouchConfig => ({ count: 1, b1: 50, b2: 66, actions: [[1, 0, 2, 1, 0, 2, 1, 0, 2], [9, 0, 10, 9, 0, 10, 9, 0, 10]] });
 // Avoid structuredClone (Safari 15.4+); all data is numeric and bounded.
 export const cloneConfig = (c: TouchConfig): TouchConfig => ({ count: c.count, b1: c.b1, b2: c.b2, actions: [[...c.actions[0]], [...c.actions[1]]] });
+function validBanks(value: unknown, length: number, stationary: readonly number[], stride: number): boolean {
+  if (!Array.isArray(value) || value.length !== 2) return false;
+  for (let bank = 0; bank < 2; bank++) {
+    if (!Object.prototype.hasOwnProperty.call(value, bank) || !Array.isArray(value[bank]) || value[bank].length !== length) return false;
+    for (let i = 0; i < length; i++) {
+      if (!Object.prototype.hasOwnProperty.call(value[bank], i)) return false;
+      const id: unknown = value[bank][i];
+      if (!ACTIONS.some(action => action[0] === id) || (stationary.includes(i % stride) && id === 7)) return false;
+    }
+  }
+  return true;
+}
 export function validConfig(value: unknown): value is TouchConfig {
   if (!value || typeof value !== 'object') return false;
   const c = value as TouchConfig;
   return [1, 2, 3].includes(c.count) && Number.isInteger(c.b1) && Number.isInteger(c.b2)
     && c.b1 >= 15 && c.b1 <= 85 && c.b2 >= 30 && c.b2 <= 85
     && (c.count !== 3 || c.b2 >= c.b1 + 15)
-    && Array.isArray(c.actions) && c.actions.length === 2
-    && c.actions.every(bank => Array.isArray(bank) && bank.length === 9
-      && bank.every(id => ACTIONS.some(action => action[0] === id)))
-    && c.actions.every(bank => bank.every((id, i) => i % 3 !== 1 || id !== 7));
+    && validBanks(c.actions, 9, [1], 3);
 }
 // This fixture document is deliberately NOT the legacy native TouchConfig schema.
 // Each bank contains six slots per zone: up, tap, down, long, alternate up/down.
@@ -87,9 +96,8 @@ export function validDocument(value: unknown): value is PreviewDocument {
     const p = d.profiles[count];
     return p && p.count === count && Number.isInteger(p.b1) && Number.isInteger(p.b2)
       && p.b1 >= 15 && p.b1 <= 85 && p.b2 >= 30 && p.b2 <= 85
-      && (count !== 3 || p.b2 >= p.b1 + 15) && Array.isArray(p.actions) && p.actions.length === 2
-      && p.actions.every(bank => Array.isArray(bank) && bank.length === count * 6
-        && bank.every((id, i) => ACTIONS.some(action => action[0] === id) && (![1, 3].includes(i % 6) || id !== 7)));
+      && (count !== 3 || p.b2 >= p.b1 + 15)
+      && validBanks(p.actions, count * 6, [1, 3], 6);
   });
 }
 export type Capability = { touch: boolean; freshness: 'fresh' | 'cached' | 'unknown' };
