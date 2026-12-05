@@ -46,16 +46,31 @@ with tempfile.TemporaryDirectory(prefix="flow2 checks ") as temp:
             run("gesture compile " + optimization, [compiler, "-std=c11", optimization, "-Wall", "-Wextra", "-Werror", "-pedantic", "tests/gesture-engine.c", "firmware/gesture-engine.c", "-o", output])
             if before == len(failed):
                 run("gesture trace " + optimization, [output])
+            output = str(Path(temp) / ("gesture-config-" + optimization[1:]))
+            before = len(failed)
+            run("independent config compile " + optimization, [compiler, "-std=c11", optimization, "-Wall", "-Wextra", "-Werror", "-pedantic", "tests/gesture-config.c", "firmware/gesture-config.c", "-o", output])
+            if before == len(failed):
+                run("independent config trace " + optimization, [output])
         output = str(Path(temp) / "gesture-sanitize")
         before = len(failed)
         run("gesture sanitizer compile", [compiler, "-std=c11", "-O1", "-g", "-fsanitize=address,undefined", "-fno-omit-frame-pointer", "tests/gesture-engine.c", "firmware/gesture-engine.c", "-o", output])
         if before == len(failed):
             run("gesture sanitizer trace", [output])
+        output = str(Path(temp) / "gesture-config-sanitize")
+        before = len(failed)
+        run("independent config sanitizer compile", [compiler, "-std=c11", "-O1", "-g", "-fsanitize=address,undefined", "-fno-omit-frame-pointer", "tests/gesture-config.c", "firmware/gesture-config.c", "-o", output])
+        if before == len(failed):
+            run("independent config sanitizer trace", [output])
         output = str(Path(temp) / "gesture-storage-model")
         before = len(failed)
         run("storage atomic-word model compile", [compiler, "-std=c11", "-O1", "-g", "-fsanitize=address,undefined", "tests/gesture-storage-model.c", "-o", output])
         if before == len(failed):
             run("storage model (atomic-word assumptions; no hardware durability claim)", [output])
+        output = str(Path(temp) / "gesture-storage-mirror")
+        before = len(failed)
+        run("legacy RAM-mirror counterexample compile", [compiler, "-std=c11", "-O1", "-g", "-Wno-unused-function", "-fsanitize=address,undefined", "tests/gesture-storage-mirror.c", "-o", output])
+        if before == len(failed):
+            run("demonstrate legacy retry can report unpersisted data", [output])
     if not args.portable and platform.system() == "Darwin":
         for name, sources, frameworks in [
             ("source-only", ["mac/FlowFirmware.m"], ["Foundation"]),
@@ -85,6 +100,7 @@ with tempfile.TemporaryDirectory(prefix="flow2 checks ") as temp:
         print("SKIP: macOS native and universal app build gates (" + ("--portable requested" if args.portable else "requires macOS") + ")", flush=True)
 print("STALE UPSTREAM: localization-catalog.py fails on baseline HTML text 'Зона 1' absent from locales.json; unchanged test excluded, localization completeness unverified.")
 print("STALE UPSTREAM: control-release.c line 15 rejects release 0.10 accepted by current FlowControl.h; unchanged test excluded, no release compatibility claim.")
+print("LIMIT: legacy atomic-word storage model does not match the RAM-mirror/64KiB-erase backend; mirror counterexample demonstrates a false-success retry. No power-loss safety established.")
 print("SKIP: upstream models-v14.c and firmware-migration.c require excluded OEM/Studio .bin fixtures; no firmware-image tests claimed.")
 print("SKIP: upstream browser/UI suites have no installed test harness and retain release/firmware-era assertions; no UI acceptance claimed.")
 print("SKIP: native-window/events/localization runtime requires separate GUI/bundle fixtures; their compilation is mandatory on macOS; no application launch, DMG mounting, notarization, or hardware validation performed.")

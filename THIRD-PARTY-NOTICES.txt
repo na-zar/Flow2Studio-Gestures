@@ -21,3 +21,10 @@ donation/support images, QR codes, or other upstream artwork are included.
 Attribution is not a claim of permission to redistribute those excluded
 assets or firmware. Product names identify compatible hardware; no upstream
 or manufacturer endorsement is implied.
+
+Frontend preview components and runtime dependencies
+--------------------------------------------------
+The adapted shadcn/ui Switch and frontend runtime dependency notices are
+recorded in frontend/THIRD-PARTY-NOTICES.txt, including pinned source and full
+license texts. The offline frontend output includes that notice file.
+The native application's default entry does not contain this frontend bundle.
