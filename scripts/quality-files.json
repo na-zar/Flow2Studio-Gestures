@@ -1,0 +1,25 @@
+{
+  "python": [
+    "scripts/check.py",
+    "scripts/distribution.py",
+    "scripts/inspect-storage-layout.py",
+    "scripts/quality.py",
+    "scripts/source-manifest.py",
+    "scripts/verify-distribution.py",
+    "tests/distribution.py",
+    "tests/gesture-storage-capacity.py",
+    "tests/independent-capacity.py",
+    "tests/package.py",
+    "tests/source-snapshot.py"
+  ],
+  "c": [
+    "firmware/gesture-config.c",
+    "firmware/gesture-config.h",
+    "firmware/gesture-engine.c",
+    "firmware/gesture-engine.h",
+    "tests/gesture-config.c",
+    "tests/gesture-engine.c",
+    "tests/gesture-storage-mirror.c",
+    "tests/gesture-storage-model.c"
+  ]
+}

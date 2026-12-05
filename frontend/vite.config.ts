@@ -1,6 +1,6 @@
-import { defineConfig } from 'vite';
+import { copyFileSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { readFileSync, copyFileSync } from 'node:fs';
+import { defineConfig } from 'vite';
 
 export default defineConfig({
   base: './',
@@ -19,13 +19,22 @@ export default defineConfig({
       cssFileName: 'preview',
     },
   },
-  plugins: [{
-    name: 'local-preview-html',
-    generateBundle() {
-      this.emitFile({ type: 'asset', fileName: 'index.html', source: readFileSync(new URL('./index.html', import.meta.url), 'utf8') });
+  plugins: [
+    {
+      name: 'local-preview-html',
+      generateBundle() {
+        this.emitFile({
+          type: 'asset',
+          fileName: 'index.html',
+          source: readFileSync(new URL('./index.html', import.meta.url), 'utf8'),
+        });
+      },
+      closeBundle() {
+        copyFileSync(
+          new URL('./THIRD-PARTY-NOTICES.txt', import.meta.url),
+          new URL('../dist/frontend/THIRD-PARTY-NOTICES.txt', import.meta.url),
+        );
+      },
     },
-    closeBundle() {
-      copyFileSync(new URL('./THIRD-PARTY-NOTICES.txt', import.meta.url), new URL('../dist/frontend/THIRD-PARTY-NOTICES.txt', import.meta.url));
-    },
-  }],
+  ],
 });

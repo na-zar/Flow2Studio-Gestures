@@ -1,5 +1,6 @@
 // Run deliberately after dependency/source updates; output is reviewed and committed.
 import { readFile, writeFile } from 'node:fs/promises';
+
 const root = new URL('../', import.meta.url);
 const packageJson = JSON.parse(await readFile(new URL('package.json', root), 'utf8'));
 const packages = new Map();
@@ -18,5 +19,5 @@ let output = `Flow2Studio frontend runtime notices\n\nSource-owned Switch: shadc
 for (const [name, { version, license }] of [...packages].sort(([a], [b]) => a.localeCompare(b))) {
   output += `\n--- ${name}@${version} ---\n${license}\n`;
 }
-await writeFile(new URL('THIRD-PARTY-NOTICES.txt', root), output.trimEnd() + '\n');
+await writeFile(new URL('THIRD-PARTY-NOTICES.txt', root), `${output.trimEnd()}\n`);
 console.log(`Wrote shadcn source notice and ${packages.size} runtime dependency licenses.`);

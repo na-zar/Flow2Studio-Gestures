@@ -12,7 +12,12 @@
     "build": "vite build && node scripts/check-bundle.mjs",
     "typecheck": "tsc --noEmit",
     "test": "tsc -p tsconfig.test.json && node --test .test-output/tests/*.test.js",
-    "check": "npm run typecheck && npm run build && npm test"
+    "check": "npm run quality && npm run typecheck && npm run build && npm test",
+    "quality": "biome check .",
+    "quality:fix": "biome check --write .",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "lint": "biome lint ."
   },
   "dependencies": {
     "@radix-ui/react-collapsible": "1.2.2",
@@ -21,6 +26,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.10",
     "@types/jsdom": "30.0.0",
     "@types/node": "26.6.11",
     "@types/react": "19.3.3",

@@ -1,15 +1,17 @@
 """Inspect a staged signed-app shape and a supplied real final app."""
-from pathlib import Path
+
 import importlib.util
 import json
 import plistlib
 import shutil
 import sys
 import tempfile
+from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root / "scripts"))
-from distribution import IDENTITY, stage_resources, verify_app
+from distribution import IDENTITY, stage_resources, verify_app  # noqa: E402 - local script module
+
 spec = importlib.util.spec_from_file_location("snapshot", root / "scripts/source-manifest.py")
 snapshot = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(snapshot)
@@ -36,7 +38,12 @@ with tempfile.TemporaryDirectory(prefix="flow2 app ") as temp:
     signature.write_text("fixture; not a valid signature")
     snapshot.snapshot(root, app / "Contents/Resources/Legal/source-manifest.json")
     verify_app(root, app)
-    for name in ["Contents/Resources/oem.bin", "Contents/Resources/ui/extra.js", "Contents/Resources/Flow2Studio.icns", "Contents/Resources/firmware/patches-68.json"]:
+    for name in [
+        "Contents/Resources/oem.bin",
+        "Contents/Resources/ui/extra.js",
+        "Contents/Resources/Flow2Studio.icns",
+        "Contents/Resources/firmware/patches-68.json",
+    ]:
         extra = app / name
         extra.parent.mkdir(parents=True, exist_ok=True)
         extra.write_bytes(b"unreviewed")
@@ -57,5 +64,9 @@ with tempfile.TemporaryDirectory(prefix="flow2 app ") as temp:
     rejected(lambda: verify_app(root, app))
 if len(sys.argv) > 1:
     verify_app(root, Path(sys.argv[1]))
-    print("Passed: supplied final app inventory, identity, source manifest and resource bytes (signature verified separately by build script).")
-print("Passed: app-content fixtures reject firmware, artwork, additions, symlinks, upstream update config and old identity; fixture is not runtime/hardware validation.")
+    print(
+        "Passed: supplied final app inventory, identity, source manifest and resource bytes (signature verified separately by build script)."
+    )
+print(
+    "Passed: app-content fixtures reject firmware, artwork, additions, symlinks, upstream update config and old identity; fixture is not runtime/hardware validation."
+)
