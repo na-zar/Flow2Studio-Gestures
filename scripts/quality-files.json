@@ -17,8 +17,11 @@
     "firmware/gesture-config.h",
     "firmware/gesture-engine.c",
     "firmware/gesture-engine.h",
+    "firmware/gesture-session.c",
+    "firmware/gesture-session.h",
     "tests/gesture-config.c",
     "tests/gesture-engine.c",
+    "tests/gesture-session.c",
     "tests/gesture-storage-mirror.c",
     "tests/gesture-storage-model.c"
   ]

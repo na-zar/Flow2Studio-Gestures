@@ -143,6 +143,32 @@ with tempfile.TemporaryDirectory(prefix="flow2 checks ") as temp:
         )
         if before == len(failed):
             run("independent config sanitizer trace", [output])
+        for variant, flags in [
+            ("O0", ["-O0"]),
+            ("O2", ["-O2"]),
+            ("sanitize", ["-O1", "-g", "-fsanitize=address,undefined", "-fno-omit-frame-pointer"]),
+        ]:
+            output = str(Path(temp) / ("gesture-session-" + variant))
+            before = len(failed)
+            run(
+                "gesture transaction compile " + variant,
+                [
+                    compiler,
+                    "-std=c11",
+                    "-Wall",
+                    "-Wextra",
+                    "-Werror",
+                    "-pedantic",
+                    *flags,
+                    "tests/gesture-session.c",
+                    "firmware/gesture-session.c",
+                    "firmware/gesture-config.c",
+                    "-o",
+                    output,
+                ],
+            )
+            if before == len(failed):
+                run("gesture transaction trace " + variant, [output])
         output = str(Path(temp) / "gesture-storage-model")
         before = len(failed)
         run(
