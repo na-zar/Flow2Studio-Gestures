@@ -7,19 +7,28 @@
 #include "gesture-engine.h"
 
 enum {
-    GC_PROFILE_COUNT = 3, GC_FN_COUNT = 2, GC_SLOT_COUNT = 6,
-    GC_ACTION_COUNT = 150, GC_ASSIGNMENT_COUNT = 72,
-    GC_SCHEMA_VERSION = 1, GC_VOCABULARY_VERSION = 1,
+    GC_PROFILE_COUNT = 3,
+    GC_FN_COUNT = 2,
+    GC_SLOT_COUNT = 6,
+    GC_ACTION_COUNT = 150,
+    GC_ASSIGNMENT_COUNT = 72,
+    GC_SCHEMA_VERSION = 1,
+    GC_VOCABULARY_VERSION = 1,
     GC_SNAPSHOT_SIZE = 108,
     GC_LEGACY_SCHEMA = 4,
-    GC_LEGACY_RECOGNIZED = 1, GC_LEGACY_COHERENT = 2
+    GC_LEGACY_RECOGNIZED = 1,
+    GC_LEGACY_COHERENT = 2
 };
 #define GC_CAPABILITY_ID UINT32_C(0x32374d49) /* LE bytes "IM72" */
 
 /* Stable wire/UI order: tap,longPress,swipeUp,swipeDown,alternateUp,alternateDown. */
 typedef enum {
-    GC_TAP, GC_LONG_PRESS, GC_SWIPE_UP, GC_SWIPE_DOWN,
-    GC_ALTERNATE_UP, GC_ALTERNATE_DOWN
+    GC_TAP,
+    GC_LONG_PRESS,
+    GC_SWIPE_UP,
+    GC_SWIPE_DOWN,
+    GC_ALTERNATE_UP,
+    GC_ALTERNATE_DOWN
 } gc_slot;
 
 /* Caller owns storage; use API for edits. Profiles numbered 1..3 (zone count),
@@ -57,16 +66,15 @@ int gc_action_to_ordinal(uint16_t action, uint8_t *ordinal);
 int gc_ordinal_to_action(uint8_t ordinal, uint16_t *action);
 int gc_defaults(gc_config *config);
 int gc_valid(const gc_config *config);
-int gc_get(const gc_config *config, unsigned profile, unsigned zone,
-           unsigned physical_fn, unsigned slot, uint16_t *action);
-int gc_set(gc_config *config, unsigned profile, unsigned zone,
-           unsigned physical_fn, unsigned slot, uint16_t action);
+int gc_get(const gc_config *config, unsigned profile, unsigned zone, unsigned physical_fn,
+           unsigned slot, uint16_t *action);
+int gc_set(gc_config *config, unsigned profile, unsigned zone, unsigned physical_fn, unsigned slot,
+           uint16_t action);
 /* Pass the contact's latched profile and event's latched zone/physical Fn.
  * Does not infer a profile, change Fn, execute actions or apply repeat policy.
  * GE_NONE/unknown events fail; a valid disabled slot succeeds with action 0.
  */
-int gc_resolve(const gc_config *config, unsigned profile,
-               const ge_event *event, uint16_t *action);
+int gc_resolve(const gc_config *config, unsigned profile, const ge_event *event, uint16_t *action);
 /* Exact 108-byte HOST/WIRE snapshot, little endian, CRC32/ISO-HDLC.
  * Version/capability/vocabulary/shape/flags and every field validated.
  * No hardware transport, EEPROM allocation, recovery or transaction semantics.

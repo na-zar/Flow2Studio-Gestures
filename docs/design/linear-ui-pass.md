@@ -161,3 +161,13 @@ a physical keyboard, firmware recognition/storage, installed gesture support,
 or an actual keyboard save. Safari 15 is the CSS compatibility target, not an
 executed acceptance result. No hardware, native app, external account login,
 push, PR, deployment, or firmware action occurred.
+
+## Coordinator integration, 2026-12-05
+
+The exact integrated stage also applies pinned Biome formatting. Zone selection
+now uses a semantic fieldset/legend; stable validity callbacks preserve local
+invalid-input handling; test selectors address buttons by type. All 33 frontend
+tests, typecheck, production/offline invariants, root portable/native tests and
+the universal source-only app build passed locally. The Chromium evidence above
+belongs to the delegate commit before these bounded integration changes; it is
+not a new browser acceptance claim for the integrated commit.

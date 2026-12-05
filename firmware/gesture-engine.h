@@ -10,11 +10,18 @@ typedef struct {
 } ge_config;
 
 typedef enum {
-    GE_NONE, GE_TAP, GE_LONG_PRESS, GE_SWIPE_UP, GE_SWIPE_DOWN,
-    GE_ALT_SWIPE_UP, GE_ALT_SWIPE_DOWN
+    GE_NONE,
+    GE_TAP,
+    GE_LONG_PRESS,
+    GE_SWIPE_UP,
+    GE_SWIPE_DOWN,
+    GE_ALT_SWIPE_UP,
+    GE_ALT_SWIPE_DOWN
 } ge_kind;
 
-typedef struct { uint8_t kind, zone, fn; } ge_event;
+typedef struct {
+    uint8_t kind, zone, fn;
+} ge_event;
 
 /* Caller owns storage. Fields are private; use ge_init to (re)configure. */
 typedef struct {
@@ -30,8 +37,7 @@ int ge_init(ge_state *state, const ge_config *config);
 /* Drops pending/armed recognition; drains an active contact until its gap. */
 void ge_cancel(ge_state *state);
 /* Positions 1..50, zones 0..2, Fn 0..1. Invalid input cancels and drains. */
-ge_event ge_sample(ge_state *state, uint32_t now, uint8_t position,
-                   uint8_t zone, uint8_t fn);
+ge_event ge_sample(ge_state *state, uint32_t now, uint8_t position, uint8_t zone, uint8_t fn);
 /* Tick may infer release, expire arms or deliver taps; never long presses. */
 ge_event ge_tick(ge_state *state, uint32_t now, uint8_t zone, uint8_t fn);
 

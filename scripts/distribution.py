@@ -1,5 +1,5 @@
 """Reviewed source-only distribution policy. No recursive packaging."""
-from pathlib import Path, PurePosixPath
+
 import hashlib
 import json
 import os
@@ -8,13 +8,42 @@ import re
 import shutil
 import stat
 import zipfile
+from pathlib import Path, PurePosixPath
 
 IDENTITY = "io.github.na-zar.Flow2StudioGestures"
 # These are local development state, never archive inputs. Do not inspect Beads.
-IGNORED_ROOTS = {".git", ".beads", ".beads.gate.lock", ".dolt", ".coordination", ".agents", "dist", "node_modules", "research-cache"}
+IGNORED_ROOTS = {
+    ".git",
+    ".beads",
+    ".beads.gate.lock",
+    ".dolt",
+    ".coordination",
+    ".codegraph",
+    ".agents",
+    ".venv",
+    ".ruff_cache",
+    "dist",
+    "node_modules",
+    "research-cache",
+}
 IGNORED_CACHE = {"__pycache__", ".DS_Store"}
 LOCAL_BUILD_PATHS = {"frontend/node_modules", "frontend/.test-output"}
-FORBIDDEN_SUFFIXES = {".bin", ".hex", ".uf2", ".dfu", ".icns", ".png", ".jpg", ".jpeg", ".gif", ".zip", ".dmg", ".p12", ".pfx", ".key"}
+FORBIDDEN_SUFFIXES = {
+    ".bin",
+    ".hex",
+    ".uf2",
+    ".dfu",
+    ".icns",
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".gif",
+    ".zip",
+    ".dmg",
+    ".p12",
+    ".pfx",
+    ".key",
+}
 
 
 def application_version(root):
@@ -27,11 +56,21 @@ def application_version(root):
 
 def safe_name(name):
     path = PurePosixPath(name)
-    if not isinstance(name, str) or not name or path.is_absolute() or any(p in (".", "..") for p in name.split("/")) or "\\" in name:
+    if (
+        not isinstance(name, str)
+        or not name
+        or path.is_absolute()
+        or any(p in (".", "..") for p in name.split("/"))
+        or "\\" in name
+    ):
         raise ValueError("Unsafe distribution path: " + str(name))
-    if path.suffix.lower() in FORBIDDEN_SUFFIXES or any(p in (".git", ".beads", "assets", "images") for p in path.parts):
+    if path.suffix.lower() in FORBIDDEN_SUFFIXES or any(
+        p in (".git", ".beads", "assets", "images") for p in path.parts
+    ):
         raise ValueError("Excluded distribution input: " + name)
-    if path.name.startswith(("patches-", "overlay-", "source-pins")) or (path.name.startswith("model-") and path.name.endswith("-v14.json")):
+    if path.name.startswith(("patches-", "overlay-", "source-pins")) or (
+        path.name.startswith("model-") and path.name.endswith("-v14.json")
+    ):
         raise ValueError("Excluded firmware metadata: " + name)
     return name
 
@@ -46,7 +85,7 @@ def policy(root):
     if not set(data["ui"]) <= set(sources) or not set(data["legal"].values()) <= set(sources):
         raise ValueError("App inputs must be reviewed source files")
     for name in data["ui"]:
-        if not name.startswith("resources/") or "/" in name[len("resources/"):]:
+        if not name.startswith("resources/") or "/" in name[len("resources/") :]:
             raise ValueError("Invalid UI allowlist path: " + name)
     for name in data["legal"]:
         safe_name(name)
@@ -113,7 +152,7 @@ def verify_archive(root, archive):
         for name in names:
             if not name.startswith(prefix):
                 raise ValueError("Unexpected source ZIP root")
-            safe_name(name[len(prefix):])
+            safe_name(name[len(prefix) :])
         manifest_name = prefix + "source-manifest.json"
         if set(names) != {prefix + name for name in expected} | {manifest_name}:
             raise ValueError("Source ZIP does not match the reviewed file allowlist")
@@ -127,7 +166,11 @@ def verify_archive(root, archive):
         for record in records:
             name = record["path"]
             data = zipped.read(prefix + name)
-            if data != expected[name] or len(data) != record["bytes"] or hashlib.sha256(data).hexdigest() != record["sha256"]:
+            if (
+                data != expected[name]
+                or len(data) != record["bytes"]
+                or hashlib.sha256(data).hexdigest() != record["sha256"]
+            ):
                 raise ValueError("Source ZIP bytes/hash mismatch: " + name)
         if zipped.testzip() is not None:
             raise ValueError("Source ZIP CRC failure")
@@ -139,9 +182,16 @@ def verify_app(root, app):
     if app.is_symlink():
         raise ValueError("App root must not be a symlink")
     data = policy(root)
-    expected = {"Contents/Info.plist", "Contents/MacOS/Flow2Studio", "Contents/Resources/Legal/source-manifest.json", "Contents/_CodeSignature/CodeResources"}
+    expected = {
+        "Contents/Info.plist",
+        "Contents/MacOS/Flow2Studio",
+        "Contents/Resources/Legal/source-manifest.json",
+        "Contents/_CodeSignature/CodeResources",
+    }
     mapped = {"Contents/Resources/ui/" + Path(name).name: name for name in data["ui"]}
-    mapped.update({"Contents/Resources/Legal/" + name: source for name, source in data["legal"].items()})
+    mapped.update(
+        {"Contents/Resources/Legal/" + name: source for name, source in data["legal"].items()}
+    )
     expected.update(mapped)
     actual = set()
     for folder, directories, files in os.walk(app, followlinks=False):
@@ -169,11 +219,18 @@ def verify_app(root, app):
     if config["repository"] != "":
         raise ValueError("Automatic repository updates must be disabled")
     executable = app / "Contents/MacOS/Flow2Studio"
-    if not executable.stat().st_mode & 0o111 or executable.read_bytes()[:4] not in (b"\xca\xfe\xba\xbe", b"\xbe\xba\xfe\xca", b"\xcf\xfa\xed\xfe", b"\xfe\xed\xfa\xcf"):
+    if not executable.stat().st_mode & 0o111 or executable.read_bytes()[:4] not in (
+        b"\xca\xfe\xba\xbe",
+        b"\xbe\xba\xfe\xca",
+        b"\xcf\xfa\xed\xfe",
+        b"\xfe\xed\xfa\xcf",
+    ):
         raise ValueError("App executable is not executable Mach-O")
     manifest = json.loads((app / "Contents/Resources/Legal/source-manifest.json").read_text())
     records = {name: file.read_bytes() for name, file in collect_sources(root)}
-    if len(manifest["files"]) != len(records) or {item["path"] for item in manifest["files"]} != set(records):
+    if len(manifest["files"]) != len(records) or {
+        item["path"] for item in manifest["files"]
+    } != set(records):
         raise ValueError("App source inventory does not match allowlist")
     for item in manifest["files"]:
         raw = records[item["path"]]

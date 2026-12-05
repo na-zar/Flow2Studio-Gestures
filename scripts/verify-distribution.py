@@ -1,5 +1,7 @@
 """Inspect final source ZIP/app bytes against the reviewed inventory."""
+
 import argparse
+
 from distribution import collect_sources, stage_resources, verify_app, verify_archive
 
 parser = argparse.ArgumentParser(description=__doc__)
@@ -16,4 +18,8 @@ if args.app:
     verify_app(args.root, args.app)
 if not (args.stage_resources or args.archive or args.app):
     collect_sources(args.root)
-print("Passed: reviewed source-only distribution inventory" + (", final ZIP" if args.archive else "") + (", final app" if args.app else ""))
+print(
+    "Passed: reviewed source-only distribution inventory"
+    + (", final ZIP" if args.archive else "")
+    + (", final app" if args.app else "")
+)

@@ -26,3 +26,8 @@ research-cache/
 .beads/dolt-backup*.json
 
 .agents/
+
+.venv/
+.ruff_cache/
+
+.codegraph/

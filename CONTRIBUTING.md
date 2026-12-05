@@ -46,10 +46,34 @@ These gates do not launch the app or validate physical gestures. Report excluded
 and stale tests as described in the distribution policy. Main requires the
 `frontend`, `portable`, and `macos` CI checks and resolved review conversations.
 
-Biome (frontend), Ruff (Python), and clang-format (C/Objective-C) quality checks
-are planned. **The concrete commands, versions, and file scope are pending
-coordinator integration.** Follow the committed configuration and CI once they
-land; no additional quality command is prescribed here yet.
+## Fast formatting and linting
+
+Install uv 0.13.9, then use the locked local tools:
+
+```sh
+uv sync --frozen --only-dev
+npm ci --prefix frontend --ignore-scripts
+uv run --frozen python scripts/quality.py check
+uv run --frozen python scripts/quality.py fix
+```
+
+Biome 2.6.10 checks and formats the frontend; Ruff 0.17.6 formats and lints
+maintained Python; clang-format 23.1.5 formats maintained C. The Python/C scope
+is explicit in `scripts/quality-files.json`. Vendor, generated, and inherited
+native source are excluded from this initial formatting pass. Editor defaults
+live in `.editorconfig`. No global hooks or tools are installed.
+
+Frontend-only commands are `npm --prefix frontend run quality` and
+`npm --prefix frontend run quality:fix`. The frontend gate includes quality;
+the separate CI `quality` job enforces the Python/C scope. Root tests do not
+install development tools or silently run formatters.
+
+Biome exceptions are deliberately scoped: `model.ts` retains
+`hasOwnProperty.call` for Safari 15 compatibility; the stylesheet uses an
+intentional theme/component/state cascade; test fixtures may use non-null
+assertions. Reduced-motion overrides retain `!important`. A documented hook
+exception resets validation on context changes. Hook and accessibility checks
+remain enabled elsewhere.
 
 ## Review and reports
 

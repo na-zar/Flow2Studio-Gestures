@@ -1,9 +1,10 @@
 """Record exact project inputs and optionally emit the matching source archive."""
-from pathlib import Path
+
 import argparse
 import hashlib
 import json
 import zipfile
+from pathlib import Path
 
 from distribution import application_version, collect_sources
 
@@ -21,8 +22,10 @@ def snapshot(root, destination, archive=None):
         "applicationVersion": version,
         "license": "MIT for original project code; third-party components retain their own terms",
         "purpose": "Build input inventory; not a signature or proof of executable equivalence",
-        "files": [{"path": name, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
-                  for name, file, data in contents],
+        "files": [
+            {"path": name, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+            for name, file, data in contents
+        ],
     }
     raw = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     destination = Path(destination)
